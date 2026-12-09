@@ -73,11 +73,11 @@ Cet audit technique ne constitue ni une certification, ni un avis juridique, ni 
 
 ## Livraison FINANCE CONNECT et demandes de transfert — 9 décembre 2026
 - `finance-api` déployée en version 15, JWT obligatoire.
-- `finance-connect-api` déployée en version 3, authentification par clé API Bearer (hachage SHA-256 en base); le JWT Supabase n'est pas exigé sur cette fonction, car elle valide son propre secret d'API.
+- `finance-connect-api` déployée en version 4, authentification par clé API Bearer (hachage SHA-256 en base); le JWT Supabase n'est pas exigé sur cette fonction, car elle valide son propre secret d'API. Le contrôle de débit revalide également en base que la clé est toujours active, avec verrou transactionnel lors de l'enregistrement de la requête.
 - Routes de lecture FINANCE CONNECT : `GET /functions/v1/finance-connect-api/v1/currencies` et `GET /functions/v1/finance-connect-api/v1/business/status`.
 - Portail : création de clés avec AAL2, scopes minimaux, révocation, affichage du secret une seule fois et file d'approbation administrative.
 - Les nouvelles clés restent `pending_review`; activation ou refus nécessite deux administrateurs distincts avec MFA, même décision, et contrôle anti-auto-approbation. Aucun administrateur actif n'est actuellement enregistré; aucune clé ne peut donc être activée aujourd'hui.
-- Limitation de débit atomique : maximum 60 requêtes par client sur 60 secondes via verrou transactionnel PostgreSQL.
+- Limitation de débit atomique : maximum 60 requêtes par client sur 60 secondes via verrou transactionnel PostgreSQL; le contrôle bloque aussi une clé révoquée ou désactivée entre son authentification et le comptage.
 - Formulaire de demande de transfert ajouté; le bénéficiaire est recherché via son identifiant ADDIBA et le portefeuille correspondant à la devise doit être actif.
 - La clé d'idempotence du formulaire est conservée lors d'une tentative répétée, puis effacée uniquement après réponse réussie.
 - Migrations FINANCE CONNECT versionnées dans `supabase/migrations` pour les versions 20261209122545, 20261209122656 et 20261209122815. Les sources déployées sont versionnées dans `supabase/functions`.
