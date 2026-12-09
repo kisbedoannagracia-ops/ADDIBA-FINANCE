@@ -3,11 +3,12 @@
 ## Réalisé et vérifié
 - Projet Supabase dédié : `rmowhbhemspyrgyonwag`.
 - Schémas séparés pour identité, finance, paiements, conformité et audit.
-- RLS activée sur les tables métier de base vérifiées.
+- 22 tables métier de base vérifiées avec RLS activée (23 relations au total, vues comprises).
 - Grand livre en partie double et règles d'immutabilité des écritures validées.
 - Création du profil et de l'identifiant ADDIBA à l'inscription Auth.
 - Portail responsive : inscription, connexion, déconnexion, récupération du mot de passe.
 - Fonction Edge `finance-api`, version 5, JWT obligatoire.
+- Fonction SQL `request_internal_transfer` réservée à `service_role`; le rôle `authenticated` ne peut pas l'appeler directement.
 - API : profil/ADDIBA ID, liste des devises actives, portefeuilles et soldes, demande d'ouverture, historique des demandes de transfert et création d'une demande de transfert.
 - Demande d'ouverture atomique avec portefeuille en attente et compte comptable associé.
 - Demande de transfert vérifiant propriétaire, état des portefeuilles, devise active, comptes comptables et solde disponible; clé d'idempotence et journal d'audit.
@@ -18,6 +19,7 @@
 ## Contrôles récents
 - Edge Function `finance-api` : ACTIVE, version 5, vérification JWT activée.
 - Contrôles Supabase Security/Performance/Health : terminés, aucun avertissement signalé au dernier passage.
+- Vérification SQL : 22 tables avec RLS, 0 devise active, 0 portefeuille, 0 demande de transfert; RPC de transfert non exécutable par `authenticated` et exécutable par `service_role`.
 - Devises configurées : XOF, EUR, GBP, GHS, NGN, USD; toutes désactivées au dernier contrôle.
 - Aucun portefeuille, transfert ou paiement réel créé lors de ces modifications.
 
