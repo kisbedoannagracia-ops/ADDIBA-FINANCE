@@ -48,7 +48,9 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <label for="businessCountry">Pays (code ISO à 2 lettres)</label><input id="businessCountry" maxlength="2" value="BF" placeholder="BF">
 <label for="businessRegistration">Numéro d'immatriculation (facultatif)</label><input id="businessRegistration" maxlength="80" placeholder="Numéro officiel">
 <button id="businessButton" type="button">Soumettre l'entreprise pour vérification</button><div id="businessMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Portefeuille commerçant</h2><p class="small">Disponible uniquement pour une entreprise vérifiée et une devise officiellement activée.</p><label for="merchantBusiness">Entreprise vérifiée</label><select id="merchantBusiness" disabled><option value="">Aucune entreprise éligible</option></select><label for="merchantCurrency">Devise</label><select id="merchantCurrency" disabled><option value="">Aucune devise active</option></select><button id="merchantWalletButton" type="button" disabled>Demander un portefeuille commerçant</button><div id="merchantWalletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes vérifications</h2><div id="verificationList" class="small">Chargement…</div></div>
+<div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes explicitement habilités côté serveur. Chaque décision est journalisée. L'interface ne confère aucun rôle administrateur.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -107,6 +109,16 @@ async function loadFinanceAccount(){
    row.append(ref,details);historyBox.append(row);
   }
   const verification=await api('verification_status');
+  const businessSelect=$('merchantBusiness');businessSelect.replaceChildren();
+  const eligibleBusinesses=(verification.businesses||[]).filter(b=>b.verification_status==='verified');
+  const businessOption=document.createElement('option');businessOption.value='';businessOption.textContent=eligibleBusinesses.length?'Choisir une entreprise':'Aucune entreprise vérifiée';businessSelect.append(businessOption);
+  for(const b of eligibleBusinesses){const option=document.createElement('option');option.value=b.id;option.textContent=b.legal_name;businessSelect.append(option);}
+  const currencies=await api('currencies');
+  const currencySelect=$('merchantCurrency');currencySelect.replaceChildren();
+  const currencyOption=document.createElement('option');currencyOption.value='';currencyOption.textContent=currencies.currencies?.length?'Choisir une devise':'Aucune devise active';currencySelect.append(currencyOption);
+  for(const c of (currencies.currencies||[])){const option=document.createElement('option');option.value=c.code;option.textContent=c.code+' — '+c.name;currencySelect.append(option);}
+  businessSelect.disabled=!eligibleBusinesses.length;currencySelect.disabled=!(currencies.currencies||[]).length;
+  $('merchantWalletButton').disabled=!eligibleBusinesses.length||!(currencies.currencies||[]).length;
   const vbox=$('verificationList');vbox.replaceChildren();
   const entries=[...(verification.verification_cases||[]).map(v=>({kind:v.case_type==='kyc'?'Vérification personnelle':'Vérification entreprise',status:v.status,created_at:v.created_at})),...(verification.businesses||[]).map(b=>({kind:'Entreprise : '+b.legal_name,status:b.verification_status,created_at:b.created_at}))];
   if(!entries.length){vbox.textContent='Aucune demande de vérification enregistrée.';}
@@ -155,6 +167,49 @@ $('businessButton').addEventListener('click',async()=>{
   await loadFinanceAccount();
  }catch(e){message('businessMessage',friendly(e))}
  setBusy('businessButton',false,'Soumettre l'entreprise pour vérification');
+});
+$('merchantWalletButton').addEventListener('click',async()=>{
+ setBusy('merchantWalletButton',true,'Soumission en cours');
+ try{
+  const r=await api('request_merchant_wallet',{business_id:$('merchantBusiness').value,currency_code:$('merchantCurrency').value});
+  message('merchantWalletMessage',r.message||'Demande enregistrée.');await loadFinanceAccount();
+ }catch(e){message('merchantWalletMessage',friendly(e))}
+ setBusy('merchantWalletButton',false,'Demander un portefeuille commerçant');
+});
+$('adminLoadButton').addEventListener('click',async()=>{
+ setBusy('adminLoadButton',true,'Chargement de la file');
+ const queueBox=$('adminQueue');queueBox.replaceChildren();
+ try{
+  const result=await api('admin_review_queue');
+  message('adminMessage','Accès administrateur confirmé. Dossiers en attente chargés.');
+  const addGroup=(title,items,type)=>{
+   const h=document.createElement('h3');h.textContent=title;queueBox.append(h);
+   if(!items.length){const p=document.createElement('p');p.className='small';p.textContent='Aucun dossier en attente.';queueBox.append(p);return;}
+   for(const item of items){
+    const card=document.createElement('div');card.className='profile-box';
+    const heading=document.createElement('strong');heading.textContent=type==='kyc'?'Vérification personnelle':type==='kyb'?'Entreprise : '+(item.legal_name||'Dossier entreprise'):'Portefeuille '+item.currency_code;
+    const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+item.status+' · Reçu le '+new Date(item.created_at).toLocaleDateString('fr-FR');
+    card.append(heading,detail);
+    const actions=document.createElement('div');actions.className='auth-wrap';
+    for(const decision of ['approved','rejected']){
+     const btn=document.createElement('button');btn.type='button';btn.textContent=decision==='approved'?'Approuver':'Refuser';btn.className=decision==='approved'?'':'secondary';
+     btn.addEventListener('click',async()=>{
+      btn.disabled=true;
+      try{
+       if(type==='wallet') await api('admin_review_wallet',{request_id:item.id,decision});
+       else await api('admin_review_verification',{case_id:item.id,decision});
+       message('adminMessage','Décision enregistrée et journalisée.');$('adminLoadButton').click();
+      }catch(e){message('adminMessage',friendly(e));btn.disabled=false}
+     });
+     actions.append(btn);
+    }
+    card.append(actions);queueBox.append(card);
+   }
+  };
+  addGroup('Vérifications personnelles et entreprises',result.queue?.verification_cases||[],'verification');
+  addGroup('Demandes de portefeuilles',result.queue?.wallet_requests||[],'wallet');
+ }catch(e){message('adminMessage',friendly(e));}
+ setBusy('adminLoadButton',false,'Ouvrir la file de vérification');
 });
 $('walletRequestButton').addEventListener('click',async()=>{
  setBusy('walletRequestButton',true,'Soumettre ma demande');
