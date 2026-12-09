@@ -16,7 +16,7 @@
 - Migration 21 : écritures directes entreprise et transfert fermées aux rôles `anon` et `authenticated`, suivies dans la PR #18.
 
 ## Limites avant production
-- Le dépôt ne contient toujours pas les 14 scripts SQL initiaux exacts. Les sept scripts restaurés ne constituent pas une chaîne complète de migration.
+- Le dépôt ne contient toujours pas les 13 scripts SQL initiaux exacts. Les sept scripts restaurés ne constituent pas une chaîne complète de migration.
 - Le snapshot `supabase/schema-snapshot.sql` est une référence, pas une migration d'installation ni une restauration validée.
 - CORS de `finance-api` reste `*` jusqu'à confirmation du domaine officiel.
 - Aucun administrateur actif, devise active, portefeuille ou compte prestataire actif n'a été constaté lors du dernier contrôle opérationnel.
