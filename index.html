@@ -71,9 +71,19 @@ const $=id=>document.getElementById(id);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
 function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
+async function refreshMfaStatus(){
+ try{
+  const [{data:aal,error:aalError},{data:factors,error:factorsError}]=await Promise.all([supabase.auth.mfa.getAuthenticatorAssuranceLevel(),supabase.auth.mfa.listFactors()]);
+  if(aalError)throw aalError;if(factorsError)throw factorsError;
+  const verifiedTotp=(factors.totp||[]).some(f=>f.status==='verified');
+  if(aal.currentLevel==='aal2')message('mfaMessage','TOTP vérifiée : cette session dispose du niveau de sécurité AAL2.');
+  else if(verifiedTotp)message('mfaMessage','Une MFA TOTP est déjà enregistrée. Vérifie-la avec le bouton ci-dessous pour obtenir AAL2 et accéder aux actions administratives.');
+  else message('mfaMessage','Aucune MFA TOTP vérifiée. Configure-la ci-dessous avant toute action administrative sensible.');
+ }catch(e){message('mfaMessage','Vérification MFA indisponible : '+friendly(e));}
+}
 function renderSession(session){
  $('authArea').style.display=session?'none':'block';$('accountArea').classList.toggle('show',!!session);
- if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';loadFinanceAccount();}
+ if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';refreshMfaStatus();loadFinanceAccount();}
 }
 async function api(action,body={}){
  const {data:{session}}=await supabase.auth.getSession();
