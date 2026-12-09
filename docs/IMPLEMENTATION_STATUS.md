@@ -2,40 +2,42 @@
 
 ## Réalisé et vérifié
 - Projet Supabase dédié : `rmowhbhemspyrgyonwag`.
-- 23 relations métier (tables et vues) dans les schémas `identity`, `finance`, `payments`, `compliance` et `audit`.
-- RLS activée sur toutes les tables métier de base vérifiées.
-- Grand livre à partie double, garde-fous d'immuabilité des journaux validés et des écritures.
-- Déclencheur Auth de création du profil et de l'identifiant ADDIBA.
-- Portail responsive : inscription, connexion, déconnexion, réinitialisation du mot de passe.
-- Fonction Edge `finance-api`, version 3, JWT obligatoire.
-- API : profil/ADDIBA ID, devises, portefeuilles, demande d'ouverture et soumission d'une demande de transfert.
-- Demande d'ouverture atomique : création du portefeuille en attente, compte comptable associé et demande d'ouverture dans une transaction SQL.
-- Les écritures financières directes depuis le rôle `authenticated` ne sont pas autorisées.
-- Le portail est connecté à l'API pour afficher le profil et les portefeuilles et soumettre une demande d'ouverture.
-- Aucun secret service_role dans le navigateur.
+- Schémas séparés pour identité, finance, paiements, conformité et audit.
+- 22 tables métier de base vérifiées avec RLS activée (23 relations au total, vues comprises).
+- Grand livre en partie double et règles d'immutabilité des écritures validées.
+- Création du profil et de l'identifiant ADDIBA à l'inscription Auth.
+- Portail responsive : inscription, connexion, déconnexion, récupération du mot de passe.
+- Fonction Edge `finance-api`, version 5, JWT obligatoire.
+- Fonction SQL `request_internal_transfer` réservée à `service_role`; le rôle `authenticated` ne peut pas l'appeler directement.
+- API : profil/ADDIBA ID, liste des devises actives, portefeuilles et soldes, demande d'ouverture, historique des demandes de transfert et création d'une demande de transfert.
+- Demande d'ouverture atomique avec portefeuille en attente et compte comptable associé.
+- Demande de transfert vérifiant propriétaire, état des portefeuilles, devise active, comptes comptables et solde disponible; clé d'idempotence et journal d'audit.
+- L'API refuse les devises non activées.
+- Le portail n'autorise pas l'ouverture d'un portefeuille tant qu'aucune devise n'est activée et affiche l'historique des demandes.
+- Aucun secret privilégié dans le navigateur.
 
-## Vérifications du dernier contrôle
-- Fonction Edge : ACTIVE, version 3, vérification JWT activée.
-- Tables métier de base : toutes ont RLS activée.
-- Security/performance/health advisor : aucun avertissement de sévérité warning lors du dernier contrôle.
-- Comptes utilisateurs, portefeuilles et transferts : aucune donnée réelle présente au moment du contrôle.
-- Devises configurées : XOF, EUR, GBP, GHS, NGN, USD; toutes désactivées. Aucune devise n'a été activée par défaut.
+## Contrôles récents
+- Edge Function `finance-api` : ACTIVE, version 5, vérification JWT activée.
+- Contrôles Supabase Security/Performance/Health : terminés, aucun avertissement signalé au dernier passage.
+- Vérification SQL : 22 tables avec RLS, 0 devise active, 0 portefeuille, 0 demande de transfert; RPC de transfert non exécutable par `authenticated` et exécutable par `service_role`.
+- Devises configurées : XOF, EUR, GBP, GHS, NGN, USD; toutes désactivées au dernier contrôle.
+- Aucun portefeuille, transfert ou paiement réel créé lors de ces modifications.
 
-## En attente / non activé
-- Test réel du parcours inscription/e-mail sur un appareil utilisateur.
-- Revue des autorisations RLS par un auditeur indépendant.
-- MFA, KYC/KYB et vérification documentaire.
-- Processus d'approbation administrative des portefeuilles.
-- Tests complets de calcul de solde et de consultation des historiques.
-- Exécution des transferts internes avec contrôle de fonds disponibles, écritures atomiques, plafonds et approbations.
-- Connecteurs bancaires et Mobile Money, webhooks et rapprochements.
-- Espace commerçant, API FINANCE CONNECT et application mobile.
-- Supervision, gestion des incidents, audit indépendant et validation réglementaire.
+## Limites importantes
+- La demande de transfert n'exécute pas de débit/crédit : elle crée seulement une demande en attente.
+- Aucun traitement des écritures comptables de transfert n'est encore activé.
+- Les demandes de portefeuille nécessitent encore un circuit d'approbation administrative.
+- Les parcours doivent être testés avec des comptes utilisateurs réels avant ouverture publique.
+- MFA, KYC/KYB, contrôles antifraude, limites et revue indépendante restent à finaliser.
+- Aucun connecteur Mobile Money ou bancaire n'est encore contractualisé ou intégré.
+- Aucun dépôt, retrait, encaissement ou transfert d'argent réel n'est disponible.
+- L'absence d'avertissement Advisor ne vaut pas certification de sécurité.
+- Le traitement de fonds réels exige les autorisations applicables, des partenaires agréés, des contrats, la conformité opérationnelle et des audits indépendants.
 
-## Limites de production
-- Une demande de portefeuille est une demande en attente, pas un compte actif.
-- Les devises restent désactivées; aucun portefeuille n'est activé automatiquement.
-- Une demande de transfert ne débite ni ne crédite de compte.
-- Aucun encaissement, retrait, transfert réel ou stockage de fonds n'est disponible.
-- L'absence d'avertissement dans Advisor ne constitue pas une certification de sécurité.
-- L'argent réel ne peut être traité qu'après les validations réglementaires applicables, les contrats avec des prestataires agréés, la conformité opérationnelle et les audits requis.
+## Prochaines étapes
+1. Tester inscription, confirmation e-mail, connexion et récupération de compte.
+2. Ajouter un workflow d'approbation à double contrôle pour les portefeuilles.
+3. Ajouter les contrôles de conformité, plafonds et surveillance.
+4. Construire l'espace marchand et le portail FINANCE CONNECT.
+5. Préparer les intégrations partenaires et les procédures de rapprochement.
+6. Développer l'application mobile et les tests de sécurité.
