@@ -18,7 +18,7 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 - Transferts : contrôles propriétaire, état du portefeuille, devise, solde, idempotence et audit; aucune écriture débit/crédit exécutée.
 - KYC/KYB : demandes, inscriptions d'entreprises, anti-doublons et statuts contrôlés côté serveur.
 - Documents KYC/KYB : bucket Storage privé, liens d'envoi signés, PDF/JPEG/PNG, limite 8 Mo et accès temporaire contrôlé.
-- Revue administrative avec MFA TOTP/AAL2 et mécanisme de double approbation.
+- Revue administrative avec exigence AAL2 côté serveur et mécanisme de double approbation. Le parcours TOTP du portail est préparé; aucun facteur TOTP fondateur n'est encore vérifié.
 - Tables préparatoires pour rapprochement, alertes de risque, adaptateurs de prestataires et clients FINANCE CONNECT.
 - Durcissement des écritures directes client sur les entreprises et demandes de transfert.
 - 21 migrations enregistrées dans l'historique Supabase au moment de la vérification.
@@ -26,8 +26,9 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 
 ## État opérationnel mesuré le 9 décembre 2026
 
-- Comptes Supabase Auth : 0.
-- Administrateurs actifs : 0.
+- Comptes Supabase Auth : 1.
+- Administrateurs actifs : 1.
+- Profil fondateur : en attente (`pending`); ne pas considérer l'identité comme entièrement validée.
 - Devises actives : 0.
 - Portefeuilles actifs : 0.
 - Comptes prestataires actifs : 0.
@@ -39,7 +40,7 @@ Ces compteurs décrivent l'état de la base au moment de la vérification; ils n
 
 ## Points restant obligatoires avant production
 
-- Créer le compte fondateur avec l'adresse e-mail choisie par le fondateur, puis appliquer une procédure d'attribution de rôle administrateur indépendante et vérifiable. Aucun administrateur ne doit être créé ou promu automatiquement.
+- Terminer l'enrôlement TOTP du compte fondateur et vérifier l'obtention d'une session AAL2. Le compte Auth et le rôle administrateur actif existent; le profil d'identité reste `pending` et doit suivre son processus de validation.
 - Tester les parcours Auth, e-mails, récupération de compte, MFA et double approbation avec deux comptes administrateurs distincts.
 - Ajouter et tester la validation réelle du contenu des fichiers (antivirus et détection de type), le chiffrement et les règles de conservation/suppression conformes.
 - Ajouter des tests automatisés, tests de pénétration et audit indépendant.
