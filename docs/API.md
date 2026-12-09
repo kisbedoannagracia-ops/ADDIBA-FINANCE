@@ -2,41 +2,36 @@
 
 Base URL : `https://rmowhbhemspyrgyonwag.supabase.co/functions/v1/finance-api`
 
-Toutes les actions exigent un JWT Supabase utilisateur valide. Les opérations privilégiées sont effectuées côté serveur avec la clé de service, jamais dans le navigateur.
+Toutes les actions exigent un JWT Supabase utilisateur valide. Les actions privilégiées utilisent les RPC côté serveur; aucune clé privilégiée n'est exposée au navigateur.
 
-## Actions
+## Actions utilisateur
 | Action | Entrée | Résultat |
 |---|---|---|
 | `me` | aucune | Profil et ADDIBA ID |
 | `currencies` | aucune | Devises actives uniquement |
 | `wallets` | aucune | Portefeuilles personnels et soldes |
-| `open_wallet` | `currency_code` | Demande d'ouverture en attente |
-| `transfer_history` | aucune | 50 dernières demandes de transfert |
-| `request_transfer` | source, destination, `amount_minor`, devise, clé idempotence | Demande après contrôles, sans débit/crédit |
-| `verification_status` | aucune | Dossiers KYC et entreprises du compte |
-| `request_kyc` | aucune | Création d'une demande KYC |
-| `register_business` | `legal_name`, `country_code`, `registration_number` facultatif | Enregistrement entreprise et dossier KYB |
+| `open_wallet` | `currency_code` | Demande personnelle en attente |
+| `transfer_history` | aucune | 50 dernières demandes initiées |
+| `request_transfer` | source, destination, montant mineur, devise, clé idempotence | Demande contrôlée, sans débit/crédit |
+| `verification_status` | aucune | Dossiers KYC et entreprises |
+| `request_kyc` | aucune | Demande KYC |
+| `register_business` | dénomination, code pays, numéro facultatif | Enregistrement et dossier KYB |
+| `request_merchant_wallet` | entreprise, devise | Demande de portefeuille marchand si entreprise vérifiée et devise active |
 
-## Contrôles
-- Le JWT détermine l'utilisateur; l'identifiant utilisateur transmis à la base est toujours issu de la session validée côté serveur.
-- Les fonctions SQL KYC/KYB sont réservées au rôle serveur.
-- Les statuts de vérification ne peuvent pas être changés par le propriétaire de l'entreprise.
-- Les index uniques partiels bloquent les doublons de dossiers KYC/KYB ouverts.
+## Actions administrateur
+| Action | Entrée | Rôle autorisé |
+|---|---|---|
+| `admin_review_queue` | aucune | super_admin, compliance_admin, finance_admin, support_readonly |
+| `admin_review_verification` | dossier, décision | super_admin, compliance_admin |
+| `admin_review_wallet` | demande, décision | super_admin, finance_admin |
+
+Les rôles sont contrôlés dans la base via `identity.admin_members`. Aucun utilisateur n'est administrateur par défaut. Les fonctions d'administration sont inaccessibles directement au rôle `authenticated`.
+
+## Garde-fous
+- Les demandes KYC/KYB ne valent pas validation.
+- Les statuts sont modifiés côté serveur et les décisions sont journalisées.
 - Les devises inactives sont refusées.
-- Les montants financiers sont des entiers en unités mineures, jamais des nombres flottants.
-- Les demandes de portefeuille et de transfert ne sont pas des comptes actifs ni des transferts exécutés.
-- Aucune écriture de débit/crédit n'est postée par la demande de transfert.
-- Les clés privilégiées ne sont jamais incluses dans le code client.
-
-## Codes de réponse usuels
-- `200` consultation réussie.
-- `201` demande enregistrée.
-- `202` demande de transfert reçue, sans exécution.
-- `400` paramètres invalides.
-- `401` authentification absente ou invalide.
-- `403` accès non autorisé.
-- `409` demande déjà en cours ou refusée par un contrôle métier.
-- `500` erreur serveur inattendue.
-
-## Limites
-KYC/KYB nécessite encore un parcours sécurisé de collecte documentaire, une revue humaine et une décision habilitée. Les fonds réels exigent les autorisations applicables, des partenaires agréés, des contrats, la conformité opérationnelle et des audits indépendants.
+- Les demandes de portefeuille ne créent pas un droit immédiat d'utiliser les services.
+- Une demande de transfert ne crée aucun débit/crédit.
+- La console d'administration actuelle utilise un approbateur par décision; MFA et double approbation indépendante ne sont pas encore implémentés.
+- Les services de fonds réels exigent autorisations applicables, prestataires agréés, contrats, conformité et audits indépendants.
