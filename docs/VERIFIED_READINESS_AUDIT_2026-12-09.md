@@ -28,7 +28,7 @@
 
 ## Migrations et reproductibilité
 - Supabase recense 21 migrations appliquées.
-- Sept scripts exacts sont restaurés dans cette PR; les 14 scripts initiaux ne sont pas présents dans l'historique Git disponible.
+- Sept scripts exacts sont restaurés dans cette PR; les 13 scripts initiaux ne sont pas présents dans l'historique Git disponible.
 - `supabase/schema-snapshot.sql` est un instantané documentaire, pas une migration d'installation ni une garantie de restauration.
 - Une reconstruction sur un projet isolé n'a pas encore été exécutée.
 
@@ -46,7 +46,7 @@
 - Health : aucun finding retourné.
 
 ## Conditions avant ouverture
-1. Récupérer les 14 migrations historiques exactes ou établir une baseline validée sur un projet isolé.
+1. Récupérer les 13 migrations historiques exactes ou établir une baseline validée sur un projet isolé.
 2. Restreindre CORS à l'origine de production confirmée.
 3. Ajouter tests d'intégration, multi-comptes, double approbation, quotas concurrents et révocation.
 4. Ajouter analyse antivirus et validation réelle des documents.
