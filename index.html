@@ -51,7 +51,7 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="panel"><h2>Portefeuille commerçant</h2><p class="small">Disponible uniquement pour une entreprise vérifiée et une devise officiellement activée.</p><label for="merchantBusiness">Entreprise vérifiée</label><select id="merchantBusiness" disabled><option value="">Aucune entreprise éligible</option></select><label for="merchantCurrency">Devise</label><select id="merchantCurrency" disabled><option value="">Aucune devise active</option></select><button id="merchantWalletButton" type="button" disabled>Demander un portefeuille commerçant</button><div id="merchantWalletMessage" class="message" role="status"></div></div><div class="panel"><h2>FINANCE CONNECT — accès développeur</h2><p class="small">Crée des clés API de lecture pour une entreprise vérifiée. La clé complète n'est affichée qu'une seule fois. La gestion des clés exige une authentification MFA (AAL2).</p><label for="connectBusiness">Entreprise vérifiée</label><select id="connectBusiness"><option value="">Aucune entreprise vérifiée</option></select><label for="connectClientName">Nom de l'application</label><input id="connectClientName" maxlength="80" placeholder="Ex. : ERP de mon entreprise"><label><input type="checkbox" id="connectScopeCurrencies" checked style="width:auto"> Lire le catalogue des devises</label><label><input type="checkbox" id="connectScopeBusiness" checked style="width:auto"> Lire le statut de l'entreprise</label><button id="connectCreateButton" type="button" disabled>Créer une clé API</button><div id="connectMessage" class="message" role="status"></div><div id="connectKeyReveal" class="profile-box" hidden><strong>Copie cette clé maintenant</strong><p class="small">Elle ne sera plus affichée après fermeture ou actualisation de cette page.</p><code id="connectKeyValue" style="display:block;overflow-wrap:anywhere"></code><button class="secondary" id="connectCopyButton" type="button">Copier la clé</button></div><h3>Mes applications API</h3><div id="connectClientList" class="small">Chargement…</div><p class="small">API en lecture seule : <code>/functions/v1/finance-connect-api/v1/currencies</code> et <code>/functions/v1/finance-connect-api/v1/business/status</code>. Aucun encaissement ni transfert réel n'est exposé.</p></div>
 <div class="panel"><h2>Mes vérifications</h2><div id="verificationList" class="small">Chargement…</div></div>
 <div class="panel"><h2>Sécurité administrateur</h2><p class="small">Les décisions sensibles exigent une authentification TOTP (AAL2). Configure ton application d'authentification si tu es administrateur habilité.</p><button id="mfaEnrollButton" class="secondary" type="button">Configurer l'authentification TOTP</button><div id="mfaQr"></div><label for="mfaCode">Code de l'application d'authentification</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres"><button id="mfaVerifyButton" type="button">Vérifier le code MFA</button><div id="mfaMessage" class="message" role="status"></div></div>
-<div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
+<div class="panel"><h2>Validation des clés FINANCE CONNECT</h2><p class="small">Réservé aux administrateurs avec MFA. Chaque clé exige deux approbations concordantes de personnes distinctes.</p><button id="adminConnectLoadButton" class="secondary" type="button">Charger les clés en attente</button><div id="adminConnectMessage" class="message" role="status"></div><div id="adminConnectQueue"></div></div><div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -209,6 +209,28 @@ $('merchantWalletButton').addEventListener('click',async()=>{
   message('merchantWalletMessage',r.message||'Demande enregistrée.');await loadFinanceAccount();
  }catch(e){message('merchantWalletMessage',friendly(e))}
  setBusy('merchantWalletButton',false,'Demander un portefeuille commerçant');
+});
+
+$('adminConnectLoadButton').addEventListener('click',async()=>{
+ setBusy('adminConnectLoadButton',true,'Chargement…');const box=$('adminConnectQueue');box.replaceChildren();
+ try{
+  const r=await api('admin_connect_client_queue');
+  if(!r.clients?.length){box.textContent='Aucune clé en attente.';}
+  for(const c of r.clients||[]){
+   const row=document.createElement('div');row.className='profile-box';
+   const title=document.createElement('strong');title.textContent=c.client_name+' · '+c.business_name;
+   const detail=document.createElement('p');detail.className='small';detail.textContent='Autorisations : '+(c.scopes||[]).join(', ')+' · Créée le '+new Date(c.created_at).toLocaleDateString('fr-FR');
+   const actions=document.createElement('div');actions.className='auth-wrap';
+   for(const decision of ['approved','rejected']){
+    const btn=document.createElement('button');btn.type='button';btn.className=decision==='approved'?'':'secondary';btn.textContent=decision==='approved'?'Approuver / confirmer':'Refuser / confirmer';
+    btn.addEventListener('click',async()=>{btn.disabled=true;try{const result=await api('admin_review_connect_client',{client_id:c.id,decision});message('adminConnectMessage',result.message||'Décision enregistrée.');$('adminConnectLoadButton').click();}catch(e){message('adminConnectMessage',friendly(e));btn.disabled=false;}});
+    actions.append(btn);
+   }
+   row.append(title,detail,actions);box.append(row);
+  }
+  message('adminConnectMessage','File de validation chargée. Chaque décision doit être confirmée par un second administrateur distinct.');
+ }catch(e){message('adminConnectMessage',friendly(e));}
+ setBusy('adminConnectLoadButton',false,'Charger les clés en attente');
 });
 $('adminLoadButton').addEventListener('click',async()=>{
  setBusy('adminLoadButton',true,'Chargement de la file');
