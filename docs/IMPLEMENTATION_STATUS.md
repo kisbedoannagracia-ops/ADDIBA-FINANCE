@@ -11,7 +11,7 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 - 9 tables sensibles sans politique RLS explicite restent en refus par défaut pour les rôles clients ordinaires.
 - Grand livre en partie double et protections d'immuabilité.
 - Authentification et identité ADDIBA préparées côté application.
-- Edge Function `finance-api` : ACTIVE, version 15, vérification JWT obligatoire.
+- Edge Function `finance-api` : ACTIVE, version 16, vérification JWT obligatoire.
 - Edge Function `finance-connect-api` : ACTIVE, version 4, authentification par clé API.
 - Les sources `supabase/functions/finance-api/index.ts` et `supabase/functions/finance-connect-api/index.ts` ont été récupérées depuis Supabase et comparées au code déployé : correspondance exacte (27 455 et 3 519 caractères respectivement) au 9 décembre 2026.
 - Portefeuilles personnels et marchands : demandes atomiques, statut soumis à vérification et approbation.
@@ -22,7 +22,7 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 - Tables préparatoires pour rapprochement, alertes de risque, adaptateurs de prestataires et clients FINANCE CONNECT.
 - Durcissement des écritures directes client sur les entreprises et demandes de transfert.
 - 21 migrations enregistrées dans l'historique Supabase au moment de la vérification.
-- Contrôles Supabase Security, Performance et Health terminés; aucun avertissement ou problème de sévérité warning/critical retourné par le contrôle demandé. Le journal Auth contient toutefois des avis de dépréciation GoTrue concernant `GOTRUE_JWT_DEFAULT_GROUP_NAME` et `GOTRUE_JWT_ADMIN_GROUP_NAME`; à traiter avec le fournisseur/paramétrage du projet.
+- Contrôles Supabase Security, Performance et Health terminés; un avertissement de sécurité subsiste : la protection contre les mots de passe compromis est désactivée sur le plan actuel. Le journal Auth contient toutefois des avis de dépréciation GoTrue concernant `GOTRUE_JWT_DEFAULT_GROUP_NAME` et `GOTRUE_JWT_ADMIN_GROUP_NAME`; à traiter avec le fournisseur/paramétrage du projet.
 
 ## État opérationnel mesuré le 9 décembre 2026
 
