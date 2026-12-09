@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f3c">
+  <meta name="description" content="ADDIBA FINANCE — prototype de démonstration en simulation.">
+  <title>ADDIBA FINANCE — Prototype</title>
+  <style>
+    :root{color-scheme:light;--navy:#101f3c;--navy2:#1b365c;--green:#20bd83;--bg:#f5f7fb;--ink:#18263d;--muted:#68758a;--line:#e3e9f1}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    header{background:var(--navy);color:white;padding:20px max(20px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{font-size:1.25rem;font-weight:800;letter-spacing:.02em}.brand span{color:var(--green)}
+    .status{border:1px solid #f2d58b;background:#fff4d7;color:#6e4b00;border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em}
+    main{max-width:1080px;margin:36px auto;padding:0 20px}.intro{margin-bottom:26px}.intro h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;color:var(--navy);margin:0 0 10px}.intro p{color:var(--muted);max-width:700px;margin:0}
+    .notice{background:#fff;border:1px solid #f0d58c;border-left:4px solid #d6a32b;padding:14px 16px;border-radius:10px;margin:24px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 16px #172b4508}.card h2{font-size:1.05rem;color:var(--navy);margin:0 0 8px}.card p{margin:0;color:var(--muted);font-size:.92rem}
+    .mark{width:38px;height:38px;border-radius:11px;background:#e8f8f1;color:#08784f;display:grid;place-items:center;font-weight:900;margin-bottom:14px}
+    footer{max-width:1080px;margin:34px auto 0;padding:18px 20px 30px;color:var(--muted);font-size:.82rem}
+    a{color:var(--navy2)}:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ADDIBA <span>FINANCE</span></div>
+    <div class="status" role="status">MODE SIMULATION</div>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>La base d’une nouvelle expérience financière.</h1>
+      <p>Une plateforme modulaire pensée pour les particuliers, les commerçants et les entreprises, avec une priorité donnée à la sécurité, à la transparence et à l’interopérabilité.</p>
+    </section>
+    <div class="notice"><strong>Environnement de démonstration uniquement.</strong> Aucun argent réel n’est accepté, aucun portefeuille réel n’est ouvert et aucun paiement ou transfert n’est exécuté.</div>
+    <section class="grid" aria-label="Modules en préparation">
+      <article class="card"><div class="mark" aria-hidden="true">ID</div><h2>ADDIBA ID</h2><p>Identité et accès communs, avec séparation stricte des droits et des données entre les produits.</p></article>
+      <article class="card"><div class="mark" aria-hidden="true">W</div><h2>Portefeuilles</h2><p>Conception de portefeuilles particuliers et marchands, organisés par devise.</p></article>
+      <article class="card"><div class="mark" aria-hidden="true">↔</div><h2>Paiements et transferts</h2><p>Orchestration des opérations et connecteurs partenaires, non activés dans ce prototype.</p></article>
+      <article class="card"><div class="mark" aria-hidden="true">≡</div><h2>Grand livre</h2><p>Comptabilité en partie double, traçabilité et rapprochement financier.</p></article>
+      <article class="card"><div class="mark" aria-hidden="true">✓</div><h2>Conformité et risques</h2><p>Contrôles d’identité, limites, surveillance et gestion des alertes à concevoir.</p></article>
+      <article class="card"><div class="mark" aria-hidden="true">API</div><h2>FINANCE CONNECT</h2><p>Future interface d’intégration destinée aux entreprises et partenaires autorisés.</p></article>
+    </section>
+  </main>
+  <footer>© ADDIBA FINANCE — Projet en conception. Les fonctionnalités réelles dépendront des validations juridiques, réglementaires, techniques et partenariales nécessaires.</footer>
+</body>
+</html>
