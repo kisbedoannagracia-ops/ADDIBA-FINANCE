@@ -1,39 +1,35 @@
 # Socle de sécurité — ADDIBA FINANCE
 
 ## Statut
+Le projet dispose d'un premier schéma PostgreSQL et d'un portail d'accès. L'inscription et la connexion ne constituent pas une autorisation d'utiliser des services financiers. Aucun argent réel ne doit être encaissé, conservé ou transféré tant que les conditions réglementaires, contractuelles et techniques ne sont pas réunies.
 
-Ce dépôt contient une fondation de conception et une interface de démonstration. Il ne traite pas de vrais fonds et ne doit recevoir aucune donnée bancaire ou personnelle réelle.
+## Contrôles déjà posés
+- Supabase Auth pour l'inscription, la connexion, la déconnexion et la récupération du mot de passe.
+- Clé publishable uniquement côté navigateur; aucune clé service_role dans le frontend.
+- Schémas métier séparés : identity, finance, payments, compliance et audit.
+- RLS activée sur les tables métier.
+- Refus explicite côté base pour les tables sans politique d'accès métier.
+- Identifiant ADDIBA généré côté base lors de la création du compte Auth.
+- Écritures comptables équilibrées, immutabilité après validation et journal d'audit append-only.
+- Clés d'idempotence pour limiter les traitements en double.
 
-## Contrôles obligatoires avant toute production
+## Contrôles obligatoires avant production
+- Politiques RLS précises pour chaque nouveau cas d'usage; tests inter-comptes systématiques.
+- Tests de bout en bout de l'inscription, confirmation e-mail, récupération et révocation de session.
+- MFA pour les rôles sensibles et les opérations à risque.
+- Vérification d'identité et d'entreprise selon le droit applicable.
+- Autorisation côté serveur sur chaque opération; ne jamais se fier à un rôle du navigateur ou à user_metadata.
+- Secrets privés exclusivement côté serveur; rotation et contrôle des accès.
+- Validation des signatures des webhooks, protection contre rejeu et idempotence.
+- Limites de débit, détection de fraude, alertes et traitement des incidents.
+- Sauvegardes testées, plan de reprise, supervision et tests de charge.
+- Revue indépendante et tests d'intrusion avant toute mise en service financière.
 
-- Authentification robuste, vérification d'adresse/identité selon le risque, MFA pour comptes sensibles.
-- Autorisation côté serveur sur chaque opération; ne jamais se fier à un rôle stocké uniquement dans le navigateur.
-- RLS restrictive sur chaque table exposée via Supabase; tests démontrant qu'un utilisateur ne peut lire ou modifier les données d'un autre.
-- Secrets, clés privées et clés de service exclusivement côté serveur; aucune clé privilégiée dans le frontend.
-- Validation stricte des entrées, limites de débit, protection contre rejeu et idempotence.
-- Chiffrement en transit et au repos, rotation des secrets et accès opérateur limité.
-- Journal d'audit append-only pour connexions sensibles, changements de droits, ordres et écritures comptables.
-- Sauvegardes testées, plan de reprise et procédure de réponse aux incidents.
-- Revue de sécurité indépendante et tests d'intrusion avant lancement réel.
+## Données sensibles
+Ne jamais demander à un client de communiquer dans le chat ou dans un formulaire non agréé ses codes PIN Mobile Money, mots de passe bancaires, numéros complets de carte ou secrets d'authentification. Les références de paiement doivent être tokenisées auprès de prestataires compétents.
 
-## Données de démonstration
+## Gouvernance
+Séparer les rôles fondateur, approbateur, conformité, support et administrateur technique. Les changements de limites, paramètres financiers et droits sensibles exigent une approbation traçable. Le support ne doit jamais pouvoir modifier les soldes ou réécrire l'historique.
 
-- Utiliser uniquement des données fictives.
-- Afficher clairement **SIMULATION** dans toute vue montrant un portefeuille, un transfert ou un paiement.
-- Ne pas collecter de pièces d'identité, numéros de carte, codes PIN Mobile Money, mots de passe bancaires ou secrets de paiement.
-- Ne pas connecter de compte bancaire ou Mobile Money réel.
-
-## Gouvernance des opérations
-
-- Séparation des rôles créateur, approbateur, conformité, support et administrateur technique.
-- Double validation pour les actions sensibles et changements de paramètres financiers.
-- Aucun administrateur ne doit pouvoir réécrire silencieusement l'historique comptable.
-- Les accès de support ne donnent pas accès aux fonds ni aux secrets d'authentification.
-
-## Incident
-
-Prévoir un canal de signalement, la conservation des journaux, la révocation des sessions/jetons, la rotation des secrets compromis, l'analyse de l'impact et une communication contrôlée.
-
-## Condition de passage en réel
-
-Aucun paiement réel, encaissement, transfert, conservation de fonds ou promesse de disponibilité ne sera activé avant validation juridique/réglementaire dans les pays concernés, autorisations nécessaires, contrats signés, partenaires agréés, contrôles de sécurité et rapprochement opérationnel.
+## Condition d'activation des services financiers
+Avant toute opération réelle : validation juridique/réglementaire pour chaque pays, autorisations nécessaires, contrats signés, partenaires agréés, procédures de conformité, rapprochement, support client, audit et tests de sécurité. Aucun écran ne doit laisser croire qu'un paiement a été effectué sans confirmation vérifiée du prestataire.
