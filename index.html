@@ -42,6 +42,13 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency" disabled><option value="">Aucune devise n'est actuellement activée</option></select><p class="small">Les devises sont configurées mais restent désactivées. L'ouverture de portefeuille sera disponible après les validations et l'activation officielle des services.</p><button id="walletRequestButton" type="button" disabled>Ouverture temporairement indisponible</button><div id="walletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
 <div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div>
+<div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents et contrôles seront traités par une équipe habilitée via un parcours sécurisé.</p><button id="kycButton" type="button">Demander la vérification personnelle</button><div id="kycMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Enregistrer une entreprise</h2>
+<label for="businessName">Dénomination légale</label><input id="businessName" maxlength="160" placeholder="Nom officiel de l'entreprise">
+<label for="businessCountry">Pays (code ISO à 2 lettres)</label><input id="businessCountry" maxlength="2" value="BF" placeholder="BF">
+<label for="businessRegistration">Numéro d'immatriculation (facultatif)</label><input id="businessRegistration" maxlength="80" placeholder="Numéro officiel">
+<button id="businessButton" type="button">Soumettre l'entreprise pour vérification</button><div id="businessMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Mes vérifications</h2><div id="verificationList" class="small">Chargement…</div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -99,6 +106,16 @@ async function loadFinanceAccount(){
    details.textContent=(Number(item.amount_minor).toLocaleString('fr-FR')+' '+item.currency_code+' · '+item.status+' · '+new Date(item.created_at).toLocaleString('fr-FR'));
    row.append(ref,details);historyBox.append(row);
   }
+  const verification=await api('verification_status');
+  const vbox=$('verificationList');vbox.replaceChildren();
+  const entries=[...(verification.verification_cases||[]).map(v=>({kind:v.case_type==='kyc'?'Vérification personnelle':'Vérification entreprise',status:v.status,created_at:v.created_at})),...(verification.businesses||[]).map(b=>({kind:'Entreprise : '+b.legal_name,status:b.verification_status,created_at:b.created_at}))];
+  if(!entries.length){vbox.textContent='Aucune demande de vérification enregistrée.';}
+  for(const v of entries){
+   const row=document.createElement('div');row.className='profile-box';
+   const title=document.createElement('strong');title.textContent=v.kind;
+   const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+v.status+' · '+new Date(v.created_at).toLocaleDateString('fr-FR');
+   row.append(title,detail);vbox.append(row);
+  }
  }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
 }
 async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
@@ -124,6 +141,21 @@ $('resetButton').addEventListener('click',async()=>{
  message('loginMessage',error?friendly(error):'Si un compte correspond à cette adresse, un e-mail de réinitialisation sera envoyé.');
 });
 $('logoutButton').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){message('loginMessage',friendly(error));return}await refreshSession()});
+$('kycButton').addEventListener('click',async()=>{
+ setBusy('kycButton',true,'Demander la vérification personnelle');
+ try{const r=await api('request_kyc');message('kycMessage',r.message||'Demande enregistrée.');await loadFinanceAccount();}
+ catch(e){message('kycMessage',friendly(e))}
+ setBusy('kycButton',false,'Demander la vérification personnelle');
+});
+$('businessButton').addEventListener('click',async()=>{
+ setBusy('businessButton',true,'Soumettre pour vérification');
+ try{
+  const r=await api('register_business',{legal_name:$('businessName').value.trim(),country_code:$('businessCountry').value.trim().toUpperCase(),registration_number:$('businessRegistration').value.trim()||null});
+  message('businessMessage',r.message||'Entreprise soumise.');
+  await loadFinanceAccount();
+ }catch(e){message('businessMessage',friendly(e))}
+ setBusy('businessButton',false,'Soumettre l'entreprise pour vérification');
+});
 $('walletRequestButton').addEventListener('click',async()=>{
  setBusy('walletRequestButton',true,'Soumettre ma demande');
  try{
