@@ -56,11 +56,11 @@ const $=id=>document.getElementById(id);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
 function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
-async function refreshSession(){
- const {data:{session}}=await supabase.auth.getSession();
+function renderSession(session){
  $('authArea').style.display=session?'none':'block';$('accountArea').classList.toggle('show',!!session);
  if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';}
 }
+async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('signupButton',true,'Créer mon compte');
  const name=$('name').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
@@ -83,7 +83,7 @@ $('resetButton').addEventListener('click',async()=>{
  message('loginMessage',error?friendly(error):'Si un compte correspond à cette adresse, un e-mail de réinitialisation sera envoyé.');
 });
 $('logoutButton').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){message('loginMessage',friendly(error));return}await refreshSession()});
-supabase.auth.onAuthStateChange(()=>{refreshSession()});
+supabase.auth.onAuthStateChange((_event,session)=>{renderSession(session)});
 await refreshSession();
 </script>
 </body></html>
