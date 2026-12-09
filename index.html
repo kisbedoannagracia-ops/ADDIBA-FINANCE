@@ -160,12 +160,34 @@ $('signupForm').addEventListener('submit',async e=>{
  message('signupMessage',data.session?'Compte créé. Tu es connecté.':'Compte créé. Consulte ton e-mail pour confirmer ton adresse avant de te connecter.');
  await refreshSession();
 });
+let pendingMfaChallengeId='';
+let pendingMfaFactorId='';
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('loginButton',true,'Se connecter');
  const {error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
  setBusy('loginButton',false,'Se connecter');
  if(error){message('loginMessage',friendly(error));return}
- message('loginMessage','Connexion réussie.');await refreshSession();
+ try{
+  const [{data:aal,error:aalError},{data:factors,error:factorsError}]=await Promise.all([
+   supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+   supabase.auth.mfa.listFactors()
+  ]);
+  if(aalError)throw aalError;if(factorsError)throw factorsError;
+  const verified=(factors.totp||[]).find(f=>f.status==='verified');
+  if(aal.nextLevel==='aal2'&&aal.currentLevel!=='aal2'&&verified){
+   const challenge=await supabase.auth.mfa.challenge({factorId:verified.id});
+   if(challenge.error)throw challenge.error;
+   pendingMfaFactorId=verified.id;pendingMfaChallengeId=challenge.data.id;mfaFactorId=verified.id;
+   message('mfaMessage','Mot de passe accepté. Termine la connexion en saisissant le code TOTP à 6 chiffres puis en appuyant sur « Vérifier le code MFA ».');
+  }else if(aal.currentLevel==='aal2'){
+   message('mfaMessage','Connexion sécurisée : niveau AAL2 déjà vérifié.');
+  }else if(verified){
+   message('mfaMessage','Compte connecté. Une MFA TOTP est enregistrée ; vérifie-la avant toute action administrative sensible.');
+  }else{
+   message('mfaMessage','Compte connecté. Aucune MFA TOTP vérifiée : configure-la avant toute action administrative sensible.');
+  }
+ }catch(mfaError){message('mfaMessage','Connexion établie, mais contrôle MFA indisponible : '+friendly(mfaError));}
+ await refreshSession();
 });
 $('resetButton').addEventListener('click',async()=>{
  const email=$('loginEmail').value.trim();if(!email){message('loginMessage','Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');return}
@@ -289,10 +311,15 @@ $('mfaVerifyButton').addEventListener('click',async()=>{
  try{
   if(!mfaFactorId){const factors=await supabase.auth.mfa.listFactors();if(factors.error)throw factors.error;mfaFactorId=factors.data.totp.find(f=>f.status==='verified')?.id||'';}
   if(!mfaFactorId) throw new Error('Commence par configurer TOTP.');
-  const challenge=await supabase.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
-  const verify=await supabase.auth.mfa.verify({factorId:mfaFactorId,challengeId:challenge.data.id,code:$('mfaCode').value.trim()});
+  let challengeId=pendingMfaChallengeId;
+  if(!challengeId){const challenge=await supabase.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;challengeId=challenge.data.id;}
+  const code=$('mfaCode').value.trim();
+  if(!/^\d{6}$/.test(code))throw new Error('Saisis le code à 6 chiffres de ton application d’authentification.');
+  const verify=await supabase.auth.mfa.verify({factorId:mfaFactorId,challengeId,code});
   if(verify.error)throw verify.error;
-  message('mfaMessage','Authentification multifacteur vérifiée. Tu peux maintenant accéder aux fonctions administratives si ton compte possède un rôle autorisé.');
+  pendingMfaChallengeId='';pendingMfaFactorId='';$('mfaCode').value='';
+  message('mfaMessage','Authentification multifacteur vérifiée. La session est maintenant au niveau AAL2 si ton compte possède un rôle autorisé.');
+  await refreshMfaStatus();
  }catch(e){message('mfaMessage',friendly(e))}
 });
 $('walletRequestButton').addEventListener('click',async()=>{
