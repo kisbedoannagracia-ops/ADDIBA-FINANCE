@@ -37,7 +37,11 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <label for="loginPassword">Mot de passe</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
 <button id="loginButton" type="submit">Se connecter</button><button class="secondary" id="resetButton" type="button">Mot de passe oublié</button><div id="loginMessage" class="message" role="status"></div></form>
 </div></section>
-<section class="account" id="accountArea"><div class="panel"><div class="account-top"><div><h2>Mon espace</h2><div class="small" id="accountEmail"></div></div><button class="secondary" id="logoutButton" type="button">Déconnexion</button></div><div class="profile-box"><strong>Identité ADDIBA</strong><p id="identityStatus" class="small">Vérification de votre profil…</p><p class="small">La création de l'identifiant ADDIBA est gérée de manière sécurisée par le serveur.</p></div></div></section>
+<section class="account" id="accountArea"><div class="panel"><div class="account-top"><div><h2>Mon espace</h2><div class="small" id="accountEmail"></div></div><button class="secondary" id="logoutButton" type="button">Déconnexion</button></div><div class="profile-box"><strong>Identité ADDIBA</strong><p id="identityStatus" class="small">Vérification de votre profil…</p><p class="small" id="addibaCode">Identifiant : chargement…</p></div>
+<div class="auth-wrap">
+<div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency"><option value="XOF">XOF — Franc CFA BCEAO</option></select><p class="small">La demande sera examinée. La devise et les opérations restent indisponibles tant que les validations nécessaires ne sont pas obtenues.</p><button id="walletRequestButton" type="button">Soumettre ma demande</button><div id="walletMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
+</div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
 <article class="card"><div class="glyph">W</div><h3>Portefeuilles</h3><p>Comptes personnels et marchands, avec suivi par devise.</p><span class="state">Activation réglementaire requise</span></article>
@@ -58,7 +62,28 @@ function friendly(error){const m=error?.message||'Une erreur est survenue.';retu
 function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
 function renderSession(session){
  $('authArea').style.display=session?'none':'block';$('accountArea').classList.toggle('show',!!session);
- if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';}
+ if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';loadFinanceAccount();}
+}
+async function api(action,body={}){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session) throw new Error('Session expirée. Reconnecte-toi.');
+ const {data,error}=await supabase.functions.invoke('finance-api',{body:{action,...body}});
+ if(error) throw error;
+ if(data?.error) throw new Error(data.error);
+ return data;
+}
+async function loadFinanceAccount(){
+ try{
+  const data=await api('me');
+  $('addibaCode').textContent='Identifiant : '+(data.identity?.addiba_id||'En cours de création');
+  const result=await api('wallets');
+  if(!result.wallets?.length){$('walletList').textContent='Aucun portefeuille ouvert.';return;}
+  $('walletList').innerHTML=result.wallets.map(w=>{
+   const bs=(result.balances||[]).filter(b=>b.wallet_id===w.id);
+   const label=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
+   return '<div class="profile-box"><strong>'+w.wallet_kind+'</strong><p class="small">Statut : '+w.status+'</p><p class="small">'+label+'</p></div>';
+  }).join('');
+ }catch(e){$('walletList').textContent=friendly(e);$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
 }
 async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
@@ -83,6 +108,15 @@ $('resetButton').addEventListener('click',async()=>{
  message('loginMessage',error?friendly(error):'Si un compte correspond à cette adresse, un e-mail de réinitialisation sera envoyé.');
 });
 $('logoutButton').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){message('loginMessage',friendly(error));return}await refreshSession()});
+$('walletRequestButton').addEventListener('click',async()=>{
+ setBusy('walletRequestButton',true,'Soumettre ma demande');
+ try{
+  const result=await api('open_wallet',{currency_code:$('walletCurrency').value});
+  message('walletMessage',result.message||'Demande enregistrée.');
+  await loadFinanceAccount();
+ }catch(e){message('walletMessage',friendly(e))}
+ setBusy('walletRequestButton',false,'Soumettre ma demande');
+});
 supabase.auth.onAuthStateChange((_event,session)=>{renderSession(session)});
 await refreshSession();
 </script>
