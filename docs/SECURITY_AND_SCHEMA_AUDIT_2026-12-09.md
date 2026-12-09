@@ -7,8 +7,8 @@
 - 9 tables RLS sans politique : `compliance.documents`, `compliance.risk_alerts`, `identity.admin_decision_approvals`, `identity.admin_members`, `payments.connect_api_events`, `payments.connect_clients`, `payments.provider_adapter_configs`, `payments.reconciliation_batches`, `payments.reconciliation_items`. Ces tables demeurent en refus par défaut pour les rôles ordinaires; ne pas créer de politiques génériques.
 - 21 fonctions métier dans ces schémas; les fonctions `SECURITY DEFINER` inspectées utilisent un `search_path` vide et les RPC privilégiées sont réservées à `service_role`.
 - Edge Functions actives : `finance-api` v15 (JWT requis) et `finance-connect-api` v4 (authentification par clé API interne).
-- Advisors sécurité : 9 INFO de type RLS sans politique; aucun Health finding; performance : 52 INFO d'index inutilisés. Aucun WARNING/ERROR de sécurité retourné.
-- Migrations Supabase appliquées : 20, de `20261209093505` à `20261209124720`.
+- Advisors sécurité : 9 INFO de type RLS sans politique; aucun Health finding; performance : 52 INFO d'index inutilisés. Un contrôle ultérieur avec seuil WARNING n'a retourné aucun avertissement ni problème critique; les observations INFO restent à examiner séparément. Aucun WARNING/ERROR de sécurité retourné.
+- Migrations Supabase appliquées : 21, de `20261209093505` à `20261209130324` (liste vérifiée dans l'historique Supabase le 9 décembre 2026). Le dépôt ne contient pas encore tous les scripts historiques correspondants; la restauration reproductible reste bloquée jusqu'à récupération des scripts exacts.
 
 ## Correctif appliqué
 La fonction `finance.guard_posting()` est un trigger sur `finance.postings`. L'audit a constaté que le droit EXECUTE lui était implicitement disponible pour `anon` et `authenticated`. Une migration a révoqué les droits directs pour `PUBLIC`, `anon` et `authenticated`. Vérification après migration : EXECUTE = false pour ces rôles. Le trigger reste attaché à la table. Aucun droit de service-role n'est nécessaire pour exécuter le trigger lui-même.
