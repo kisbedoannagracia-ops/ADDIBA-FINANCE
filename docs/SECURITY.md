@@ -24,7 +24,7 @@ Le projet dispose d'un premier schéma PostgreSQL et d'un portail d'accès. L'in
 - Validation des signatures des webhooks, protection contre rejeu et idempotence.
 - Limites de débit, détection de fraude, alertes et traitement des incidents.
 - Sauvegardes testées, plan de reprise, supervision et tests de charge.
-- Avant hébergement public, remplacer le CORS `*` de `finance-api` par l'origine HTTPS exacte du site; l'origine finale n'est pas encore connue car aucun hébergement/domaine n'a été acheté.
+- La fonction `finance-api` autorise actuellement l'origine HTTPS `https://kisbedoannagracia-ops.github.io` (origine du site GitHub Pages public); cette règle doit être revue si le domaine public change.
 - Ajouter antivirus/analyse de contenu réelle pour les pièces KYC : la validation actuelle du type MIME et de la taille ne constitue pas une analyse antivirus.
 - Revue indépendante et tests d'intrusion avant toute mise en service financière.
 
