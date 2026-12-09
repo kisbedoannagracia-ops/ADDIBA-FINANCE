@@ -1,31 +1,41 @@
-# État d'avancement — 9 décembre 2026
+# État d'avancement — ADDIBA FINANCE
 
-## Réalisé
+## Réalisé et vérifié
 - Projet Supabase dédié : `rmowhbhemspyrgyonwag`.
-- 21 tables métier dans les schémas `identity`, `finance`, `payments`, `compliance` et `audit`.
-- RLS activée sur 21/21 tables.
-- 26 politiques RLS, dont des règles de refus explicite pour les tables sans politique métier.
-- Déclencheur Auth créant le profil et l'identifiant ADDIBA côté base.
-- Grand livre en partie double, contrôle d'équilibre, immutabilité des écritures validées.
-- Tables pour transferts, bénéficiaires, taux de change, limites, prestataires, règlements et litiges.
-- Portail responsive avec inscription, connexion, déconnexion et demande de réinitialisation du mot de passe.
-- Aucun secret privilégié intégré au frontend.
+- 23 relations métier (tables et vues) dans les schémas `identity`, `finance`, `payments`, `compliance` et `audit`.
+- RLS activée sur toutes les tables métier de base vérifiées.
+- Grand livre à partie double, garde-fous d'immuabilité des journaux validés et des écritures.
+- Déclencheur Auth de création du profil et de l'identifiant ADDIBA.
+- Portail responsive : inscription, connexion, déconnexion, réinitialisation du mot de passe.
+- Fonction Edge `finance-api`, version 3, JWT obligatoire.
+- API : profil/ADDIBA ID, devises, portefeuilles, demande d'ouverture et soumission d'une demande de transfert.
+- Demande d'ouverture atomique : création du portefeuille en attente, compte comptable associé et demande d'ouverture dans une transaction SQL.
+- Les écritures financières directes depuis le rôle `authenticated` ne sont pas autorisées.
+- Le portail est connecté à l'API pour afficher le profil et les portefeuilles et soumettre une demande d'ouverture.
+- Aucun secret service_role dans le navigateur.
 
-## Vérifications effectuées
-- Le déclencheur d'inscription est présent : 1.
-- Tables métier : 21.
-- Tables avec RLS : 21.
-- Politiques RLS : 26.
-- Security Advisor : aucun avertissement de sécurité retourné lors du dernier contrôle.
+## Vérifications du dernier contrôle
+- Fonction Edge : ACTIVE, version 3, vérification JWT activée.
+- Tables métier de base : toutes ont RLS activée.
+- Security/performance/health advisor : aucun avertissement de sévérité warning lors du dernier contrôle.
+- Comptes utilisateurs, portefeuilles et transferts : aucune donnée réelle présente au moment du contrôle.
+- Devises configurées : XOF, EUR, GBP, GHS, NGN, USD; toutes désactivées. Aucune devise n'a été activée par défaut.
 
-## Non réalisé / non activé
-- Parcours d'inscription confirmé sur un vrai appareil et livraison des e-mails.
+## En attente / non activé
+- Test réel du parcours inscription/e-mail sur un appareil utilisateur.
+- Revue des autorisations RLS par un auditeur indépendant.
 - MFA, KYC/KYB et vérification documentaire.
-- API serveur d'ouverture de portefeuille et calcul des soldes.
-- Exécution des transferts et paiements.
-- Connexions à des banques ou opérateurs Mobile Money.
-- Rapprochement réel, litiges opérationnels, notifications et supervision.
-- Audit indépendant et validations réglementaires.
+- Processus d'approbation administrative des portefeuilles.
+- Tests complets de calcul de solde et de consultation des historiques.
+- Exécution des transferts internes avec contrôle de fonds disponibles, écritures atomiques, plafonds et approbations.
+- Connecteurs bancaires et Mobile Money, webhooks et rapprochements.
+- Espace commerçant, API FINANCE CONNECT et application mobile.
+- Supervision, gestion des incidents, audit indépendant et validation réglementaire.
 
-## Important
-L'absence d'avertissement Security Advisor ne constitue pas une certification de sécurité. L'inscription ne signifie pas que l'utilisateur est vérifié ou autorisé à utiliser un service financier. Aucun service d'argent réel ne doit être ouvert avant les autorisations applicables, les contrats et les partenaires agréés.
+## Limites de production
+- Une demande de portefeuille est une demande en attente, pas un compte actif.
+- Les devises restent désactivées; aucun portefeuille n'est activé automatiquement.
+- Une demande de transfert ne débite ni ne crédite de compte.
+- Aucun encaissement, retrait, transfert réel ou stockage de fonds n'est disponible.
+- L'absence d'avertissement dans Advisor ne constitue pas une certification de sécurité.
+- L'argent réel ne peut être traité qu'après les validations réglementaires applicables, les contrats avec des prestataires agréés, la conformité opérationnelle et les audits requis.
