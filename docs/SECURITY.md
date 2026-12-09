@@ -17,7 +17,7 @@ Le projet dispose d'un premier schéma PostgreSQL et d'un portail d'accès. L'in
 ## Contrôles obligatoires avant production
 - Politiques RLS précises pour chaque nouveau cas d'usage; tests inter-comptes systématiques.
 - Tests de bout en bout de l'inscription, confirmation e-mail, récupération et révocation de session.
-- MFA pour les rôles sensibles et les opérations à risque.
+- MFA TOTP proposée dans le portail; le statut AAL/facteur vérifié est maintenant contrôlé après connexion. L'enrôlement du compte fondateur reste à effectuer par le titulaire; les endpoints sensibles exigent toujours AAL2 côté serveur.
 - Vérification d'identité et d'entreprise selon le droit applicable.
 - Autorisation côté serveur sur chaque opération; ne jamais se fier à un rôle du navigateur ou à user_metadata.
 - Secrets privés exclusivement côté serveur; rotation et contrôle des accès.
@@ -36,3 +36,14 @@ Séparer les rôles fondateur, approbateur, conformité, support et administrate
 
 ## Condition d'activation des services financiers
 Avant toute opération réelle : validation juridique/réglementaire pour chaque pays, autorisations nécessaires, contrats signés, partenaires agréés, procédures de conformité, rapprochement, support client, audit et tests de sécurité. Aucun écran ne doit laisser croire qu'un paiement a été effectué sans confirmation vérifiée du prestataire.
+
+
+## MFA TOTP — parcours du portail
+
+- Après ouverture de session, le portail interroge le niveau d'assurance Supabase (AAL) et la liste des facteurs TOTP.
+- Si un facteur vérifié existe mais que la session est encore AAL1, l'interface indique qu'une vérification TOTP est nécessaire.
+- L'utilisateur lance le défi TOTP et valide le code à six chiffres dans le portail; seul Supabase délivre alors une session AAL2.
+- Si aucun facteur vérifié n'existe, l'utilisateur peut lancer l'enrôlement, scanner le QR code avec son application d'authentification, puis vérifier le premier code.
+- Le QR code et le secret TOTP sont des données strictement confidentielles : ils ne doivent jamais être copiés dans un ticket, un chat ou un dépôt.
+- La vérification MFA de l'interface ne remplace pas les contrôles AAL2 côté serveur des endpoints administratifs.
+- État vérifié le 9 décembre 2026 : aucun facteur TOTP vérifié n'est encore associé au compte fondateur. La mise en place est donc préparée, mais pas achevée.
