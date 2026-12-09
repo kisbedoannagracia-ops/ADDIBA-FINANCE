@@ -50,7 +50,8 @@ Ces compteurs décrivent l'état de la base au moment de la vérification; ils n
 - Aucun connecteur Mobile Money ou bancaire n'est contractualisé ou actif. Les contrats, identifiants et tests/certifications des prestataires agréés sont nécessaires.
 - Déterminer la structure juridique, obtenir les avis et autorisations réglementaires applicables au Burkina Faso, dans l'UEMOA/CEDEAO/AES et dans chaque marché visé.
 - Préparer l'application mobile, la supervision et la continuité d'activité.
-- Définir l'origine web de production avant de remplacer la configuration CORS permissive (`Access-Control-Allow-Origin: *`) de `finance-api` par une liste d'origines exacte. Ne pas restreindre avant de connaître le domaine final, mais ne pas ouvrir la production avec cette configuration permissive.
+- La fonction `finance-api` autorise actuellement l'origine HTTPS exacte `https://kisbedoannagracia-ops.github.io`; réviser cette liste si le site public change de domaine.
+- Le contrôle de saisie local du mot de passe à 10 caractères a été retiré des formulaires d'inscription des dépôts public et privé. Le minimum configuré côté Supabase Auth reste à vérifier dans les paramètres Auth du projet; les exigences du serveur s'appliquent toujours.
 - Préparer l'hébergement : le dépôt GitHub reste privé; aucun hébergement Hostinger n'a été acheté ni déployé à ce stade.
 
 ## Traçabilité de base de données
