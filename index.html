@@ -67,6 +67,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
 const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let pendingTransferIdempotencyKey='';
 const $=id=>document.getElementById(id);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
@@ -336,7 +337,7 @@ $('transferRequestButton').addEventListener('click',async()=>{
  const sender=$('transferSender').value,recipient=$('transferRecipientId').value.trim().toUpperCase(),currency=$('transferCurrency').value,amount=Number($('transferAmount').value),minorUnit=Number($('transferCurrency').selectedOptions[0]?.dataset.minorUnit??2);
  if(!sender||!recipient||!currency||!Number.isFinite(amount)||amount<=0){message('transferRequestMessage','Renseigne les champs et un montant valide.');return;}
  const amountMinor=Math.round(amount*10**minorUnit);if(!Number.isSafeInteger(amountMinor)||Math.abs(amountMinor/10**minorUnit-amount)>1e-8){message('transferRequestMessage','Trop de décimales pour cette devise.');return;}
- setBusy('transferRequestButton',true,'Envoi…');try{const r=await api('request_transfer',{sender_wallet_id:sender,recipient_addiba_id:recipient,currency_code:currency,amount_minor:amountMinor,idempotency_key:crypto.randomUUID()});message('transferRequestMessage',r.message||'Demande enregistrée sans mouvement d’argent.');$('transferAmount').value='';await loadFinanceAccount();}catch(e){message('transferRequestMessage',friendly(e));}setBusy('transferRequestButton',false,'Soumettre une demande');
+ setBusy('transferRequestButton',true,'Envoi…');try{const r=await api('request_transfer',{sender_wallet_id:sender,recipient_addiba_id:recipient,currency_code:currency,amount_minor:amountMinor,idempotency_key:(pendingTransferIdempotencyKey||(pendingTransferIdempotencyKey=crypto.randomUUID()))});message('transferRequestMessage',r.message||'Demande enregistrée sans mouvement d’argent.');pendingTransferIdempotencyKey='';$('transferAmount').value='';await loadFinanceAccount();}catch(e){message('transferRequestMessage',friendly(e));}setBusy('transferRequestButton',false,'Soumettre une demande');
 });
 $('connectCreateButton').addEventListener('click',async()=>{
  const scopes=[];if($('connectScopeCurrencies').checked)scopes.push('read:currencies');if($('connectScopeBusiness').checked)scopes.push('read:business_status');if(!scopes.length){message('connectMessage','Choisis au moins une autorisation.');return;}
