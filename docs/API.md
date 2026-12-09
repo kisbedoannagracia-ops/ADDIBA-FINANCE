@@ -1,4 +1,4 @@
-# Contrat de l'API ADDIBA FINANCE — version 15
+# Contrat de l'API ADDIBA FINANCE — version 16
 
 Dernière synchronisation documentaire : 9 décembre 2026. La version déployée de `finance-api` est 15; ce document décrit le contrat applicatif et ne remplace pas les tests d'intégration.
 
