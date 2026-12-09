@@ -42,7 +42,7 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency" disabled><option value="">Aucune devise n'est actuellement activée</option></select><p class="small">Les devises sont configurées mais restent désactivées. L'ouverture de portefeuille sera disponible après les validations et l'activation officielle des services.</p><button id="walletRequestButton" type="button" disabled>Ouverture temporairement indisponible</button><div id="walletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
 <div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div>
-<div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents et contrôles seront traités par une équipe habilitée via un parcours sécurisé.</p><button id="kycButton" type="button">Demander la vérification personnelle</button><div id="kycMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents sont stockés dans un espace privé. Formats PDF, JPEG ou PNG, 8 Mo maximum par fichier.</p><button id="kycButton" type="button">Demander la vérification personnelle</button><label for="kycCaseSelect">Dossier de vérification</label><select id="kycCaseSelect"><option value="">Aucun dossier en attente</option></select><label for="kycDocumentType">Type de document</label><select id="kycDocumentType"><option value="identity_front">Pièce d'identité — recto</option><option value="identity_back">Pièce d'identité — verso</option><option value="proof_of_address">Justificatif de domicile</option><option value="business_registration">Document d'entreprise</option><option value="beneficial_owner">Bénéficiaire effectif</option><option value="other">Autre</option></select><label for="kycFile">Choisir un document</label><input id="kycFile" type="file" accept="application/pdf,image/jpeg,image/png"><button id="kycUploadButton" type="button">Téléverser le document en privé</button><div id="kycMessage" class="message" role="status"></div><div id="kycDocuments" class="small"></div></div>
 <div class="panel"><h2>Enregistrer une entreprise</h2>
 <label for="businessName">Dénomination légale</label><input id="businessName" maxlength="160" placeholder="Nom officiel de l'entreprise">
 <label for="businessCountry">Pays (code ISO à 2 lettres)</label><input id="businessCountry" maxlength="2" value="BF" placeholder="BF">
@@ -50,7 +50,8 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <button id="businessButton" type="button">Soumettre l'entreprise pour vérification</button><div id="businessMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Portefeuille commerçant</h2><p class="small">Disponible uniquement pour une entreprise vérifiée et une devise officiellement activée.</p><label for="merchantBusiness">Entreprise vérifiée</label><select id="merchantBusiness" disabled><option value="">Aucune entreprise éligible</option></select><label for="merchantCurrency">Devise</label><select id="merchantCurrency" disabled><option value="">Aucune devise active</option></select><button id="merchantWalletButton" type="button" disabled>Demander un portefeuille commerçant</button><div id="merchantWalletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes vérifications</h2><div id="verificationList" class="small">Chargement…</div></div>
-<div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes explicitement habilités côté serveur. Chaque décision est journalisée. L'interface ne confère aucun rôle administrateur.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div></div>
+<div class="panel"><h2>Sécurité administrateur</h2><p class="small">Les décisions sensibles exigent une authentification TOTP (AAL2). Configure ton application d'authentification si tu es administrateur habilité.</p><button id="mfaEnrollButton" class="secondary" type="button">Configurer l'authentification TOTP</button><div id="mfaQr"></div><label for="mfaCode">Code de l'application d'authentification</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres"><button id="mfaVerifyButton" type="button">Vérifier le code MFA</button><div id="mfaMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -119,6 +120,10 @@ async function loadFinanceAccount(){
   for(const c of (currencies.currencies||[])){const option=document.createElement('option');option.value=c.code;option.textContent=c.code+' — '+c.name;currencySelect.append(option);}
   businessSelect.disabled=!eligibleBusinesses.length;currencySelect.disabled=!(currencies.currencies||[]).length;
   $('merchantWalletButton').disabled=!eligibleBusinesses.length||!(currencies.currencies||[]).length;
+  const caseSelect=$('kycCaseSelect');caseSelect.replaceChildren();
+  const openCases=(verification.verification_cases||[]).filter(v=>['pending','in_review'].includes(v.status));
+  const caseOpt=document.createElement('option');caseOpt.value='';caseOpt.textContent=openCases.length?'Choisir un dossier':'Aucun dossier en attente';caseSelect.append(caseOpt);
+  for(const c of openCases){const opt=document.createElement('option');opt.value=c.id;opt.textContent=(c.case_type==='kyc'?'Personnel':'Entreprise')+' · '+c.status+' · '+new Date(c.created_at).toLocaleDateString('fr-FR');caseSelect.append(opt);}
   const vbox=$('verificationList');vbox.replaceChildren();
   const entries=[...(verification.verification_cases||[]).map(v=>({kind:v.case_type==='kyc'?'Vérification personnelle':'Vérification entreprise',status:v.status,created_at:v.created_at})),...(verification.businesses||[]).map(b=>({kind:'Entreprise : '+b.legal_name,status:b.verification_status,created_at:b.created_at}))];
   if(!entries.length){vbox.textContent='Aucune demande de vérification enregistrée.';}
@@ -127,6 +132,11 @@ async function loadFinanceAccount(){
    const title=document.createElement('strong');title.textContent=v.kind;
    const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+v.status+' · '+new Date(v.created_at).toLocaleDateString('fr-FR');
    row.append(title,detail);vbox.append(row);
+  }
+  const docsBox=$('kycDocuments');docsBox.replaceChildren();
+  if(!(verification.documents||[]).length){docsBox.textContent='Aucun document envoyé.';}
+  for(const doc of verification.documents||[]){
+   const p=document.createElement('p');p.className='small';p.textContent=doc.document_type+' · '+doc.status+' · '+new Date(doc.created_at).toLocaleDateString('fr-FR');docsBox.append(p);
   }
  }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
 }
@@ -181,24 +191,25 @@ $('adminLoadButton').addEventListener('click',async()=>{
  const queueBox=$('adminQueue');queueBox.replaceChildren();
  try{
   const result=await api('admin_review_queue');
-  message('adminMessage','Accès administrateur confirmé. Dossiers en attente chargés.');
+  message('adminMessage','File administrative chargée. Chaque décision exige une seconde personne habilitée.');
   const addGroup=(title,items,type)=>{
    const h=document.createElement('h3');h.textContent=title;queueBox.append(h);
    if(!items.length){const p=document.createElement('p');p.className='small';p.textContent='Aucun dossier en attente.';queueBox.append(p);return;}
    for(const item of items){
     const card=document.createElement('div');card.className='profile-box';
-    const heading=document.createElement('strong');heading.textContent=type==='kyc'?'Vérification personnelle':type==='kyb'?'Entreprise : '+(item.legal_name||'Dossier entreprise'):'Portefeuille '+item.currency_code;
-    const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+item.status+' · Reçu le '+new Date(item.created_at).toLocaleDateString('fr-FR');
+    const heading=document.createElement('strong');heading.textContent=type==='verification'?(item.case_type==='kyc'?'Vérification personnelle':'Entreprise : '+(item.legal_name||'Dossier entreprise')):'Portefeuille '+item.currency_code;
+    const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+item.status+' · '+(item.awaiting_second_approval?'Première décision en attente de confirmation':'Première décision à soumettre')+' · '+new Date(item.created_at).toLocaleDateString('fr-FR');
     card.append(heading,detail);
     const actions=document.createElement('div');actions.className='auth-wrap';
     for(const decision of ['approved','rejected']){
-     const btn=document.createElement('button');btn.type='button';btn.textContent=decision==='approved'?'Approuver':'Refuser';btn.className=decision==='approved'?'':'secondary';
+     const btn=document.createElement('button');btn.type='button';btn.textContent=decision==='approved'?'Soumettre / confirmer approbation':'Soumettre / confirmer refus';btn.className=decision==='approved'?'':'secondary';
      btn.addEventListener('click',async()=>{
       btn.disabled=true;
       try{
-       if(type==='wallet') await api('admin_review_wallet',{request_id:item.id,decision});
-       else await api('admin_review_verification',{case_id:item.id,decision});
-       message('adminMessage','Décision enregistrée et journalisée.');$('adminLoadButton').click();
+       const r=type==='wallet'?await api('admin_review_wallet',{request_id:item.id,decision}):await api('admin_review_verification',{case_id:item.id,decision});
+       const state=r.result?.status||'enregistré';
+       message('adminMessage',state==='awaiting_second_approver'?'Première décision enregistrée. Un autre administrateur doit confirmer la même décision.':'Deuxième approbation enregistrée. La décision est finalisée.');
+       $('adminLoadButton').click();
       }catch(e){message('adminMessage',friendly(e));btn.disabled=false}
      });
      actions.append(btn);
@@ -210,6 +221,69 @@ $('adminLoadButton').addEventListener('click',async()=>{
   addGroup('Demandes de portefeuilles',result.queue?.wallet_requests||[],'wallet');
  }catch(e){message('adminMessage',friendly(e));}
  setBusy('adminLoadButton',false,'Ouvrir la file de vérification');
+});
+$('kycUploadButton').addEventListener('click',async()=>{
+ const file=$('kycFile').files?.[0],caseId=$('kycCaseSelect').value;
+ if(!file||!caseId){message('kycMessage','Choisis un dossier et un fichier.');return}
+ setBusy('kycUploadButton',true,'Téléversement sécurisé…');
+ try{
+  const signed=await api('request_kyc_document_upload',{case_id:caseId,document_type:$('kycDocumentType').value,mime_type:file.type,file_size_bytes:file.size});
+  const {error:uploadError}=await supabase.storage.from('addiba-kyc-private').uploadToSignedUrl(signed.path,signed.token,file,{contentType:file.type});
+  if(uploadError) throw uploadError;
+  const confirmed=await api('confirm_kyc_document_upload',{document_id:signed.document.id});
+  message('kycMessage',confirmed.message||'Document reçu. Il reste à examiner.');
+  $('kycFile').value='';
+ }catch(e){message('kycMessage',friendly(e))}
+ setBusy('kycUploadButton',false,'Téléverser le document en privé');
+});
+$('adminDocumentsButton').addEventListener('click',async()=>{
+ setBusy('adminDocumentsButton',true,'Chargement des documents');
+ const box=$('adminDocuments');box.replaceChildren();
+ try{
+  const result=await api('admin_document_queue');
+  if(!result.documents?.length){box.textContent='Aucun document à examiner.';}
+  for(const doc of result.documents||[]){
+   const card=document.createElement('div');card.className='profile-box';
+   const title=document.createElement('strong');title.textContent=doc.document_type+' · '+doc.mime_type+' · '+Math.ceil(doc.file_size_bytes/1024)+' Ko';
+   const link=document.createElement('a');link.href=doc.review_url||'#';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ouvrir le document (lien temporaire)';
+   const actions=document.createElement('div');actions.className='auth-wrap';
+   for(const decision of ['accepted','rejected']){
+    const btn=document.createElement('button');btn.type='button';btn.textContent=decision==='accepted'?'Accepter le document':'Refuser le document';btn.className=decision==='accepted'?'':'secondary';
+    btn.addEventListener('click',async()=>{
+     btn.disabled=true;
+     try{await api('admin_document_review',{document_id:doc.id,decision});message('adminMessage','Examen documentaire enregistré.');$('adminDocumentsButton').click();}
+     catch(e){message('adminMessage',friendly(e));btn.disabled=false}
+    });
+    actions.append(btn);
+   }
+   card.append(title,link,actions);box.append(card);
+  }
+ }catch(e){message('adminMessage',friendly(e))}
+ setBusy('adminDocumentsButton',false,'Charger les documents KYC/KYB');
+});
+let mfaFactorId='';
+$('mfaEnrollButton').addEventListener('click',async()=>{
+ setBusy('mfaEnrollButton',true,'Préparation TOTP');
+ try{
+  const {data,error}=await supabase.auth.mfa.enroll({factorType:'totp',friendlyName:'ADDIBA FINANCE'});
+  if(error) throw error;
+  mfaFactorId=data.id;
+  const img=document.createElement('img');img.alt='QR code MFA';img.src=data.totp.qr_code;img.style.maxWidth='220px';img.style.display='block';img.style.margin='12px auto';
+  const secret=document.createElement('p');secret.className='small';secret.textContent='Clé de secours manuelle : '+data.totp.secret;
+  $('mfaQr').replaceChildren(img,secret);
+  message('mfaMessage','Scanne le QR code avec une application d’authentification, puis saisis le code à 6 chiffres.');
+ }catch(e){message('mfaMessage',friendly(e))}
+ setBusy('mfaEnrollButton',false,'Configurer l’authentification TOTP');
+});
+$('mfaVerifyButton').addEventListener('click',async()=>{
+ try{
+  if(!mfaFactorId){const factors=await supabase.auth.mfa.listFactors();if(factors.error)throw factors.error;mfaFactorId=factors.data.totp.find(f=>f.status==='verified')?.id||'';}
+  if(!mfaFactorId) throw new Error('Commence par configurer TOTP.');
+  const challenge=await supabase.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
+  const verify=await supabase.auth.mfa.verify({factorId:mfaFactorId,challengeId:challenge.data.id,code:$('mfaCode').value.trim()});
+  if(verify.error)throw verify.error;
+  message('mfaMessage','Authentification multifacteur vérifiée. Tu peux maintenant accéder aux fonctions administratives si ton compte possède un rôle autorisé.');
+ }catch(e){message('mfaMessage',friendly(e))}
 });
 $('walletRequestButton').addEventListener('click',async()=>{
  setBusy('walletRequestButton',true,'Soumettre ma demande');
