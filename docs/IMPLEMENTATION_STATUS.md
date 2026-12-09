@@ -3,41 +3,43 @@
 ## Réalisé et vérifié
 - Projet Supabase dédié : `rmowhbhemspyrgyonwag`.
 - Schémas séparés pour identité, finance, paiements, conformité et audit.
-- 22 tables métier de base vérifiées avec RLS activée (23 relations au total, vues comprises).
+- 22 tables métier de base avec RLS activée (23 relations au total, vues comprises).
 - Grand livre en partie double et règles d'immutabilité des écritures validées.
 - Création du profil et de l'identifiant ADDIBA à l'inscription Auth.
-- Portail responsive : inscription, connexion, déconnexion, récupération du mot de passe.
-- Fonction Edge `finance-api`, version 5, JWT obligatoire.
-- Fonction SQL `request_internal_transfer` réservée à `service_role`; le rôle `authenticated` ne peut pas l'appeler directement.
-- API : profil/ADDIBA ID, liste des devises actives, portefeuilles et soldes, demande d'ouverture, historique des demandes de transfert et création d'une demande de transfert.
-- Demande d'ouverture atomique avec portefeuille en attente et compte comptable associé.
-- Demande de transfert vérifiant propriétaire, état des portefeuilles, devise active, comptes comptables et solde disponible; clé d'idempotence et journal d'audit.
-- L'API refuse les devises non activées.
-- Le portail n'autorise pas l'ouverture d'un portefeuille tant qu'aucune devise n'est activée et affiche l'historique des demandes.
+- Portail responsive : inscription, connexion, déconnexion et récupération du mot de passe.
+- Fonction Edge `finance-api`, version 6, JWT obligatoire.
+- API : profil/ADDIBA ID, devises actives, portefeuilles et soldes, demandes de portefeuille, historique et demande de transfert, état KYC/KYB, demande KYC et inscription d'entreprise.
+- Demande de portefeuille atomique avec compte comptable associé, soumise à approbation.
+- Demande de transfert avec contrôle du propriétaire, état des portefeuilles, devise active, comptes, solde disponible, idempotence et audit. Elle ne poste aucun débit/crédit.
+- Demandes KYC et KYB créées dans des transactions SQL atomiques et journalisées.
+- Index uniques partiels empêchant plusieurs demandes ouvertes de même type pour le même utilisateur/entreprise.
+- Fonctions KYC/KYB non exécutables par `authenticated` ou `anon`; exécution réservée à `service_role` via l'API authentifiée.
+- Espace personnel : affichage de l'identité, des portefeuilles, de l'historique, dépôt d'une demande KYC et demande d'enregistrement d'entreprise.
+- Les statuts de vérification restent sous contrôle serveur; les utilisateurs ne peuvent pas s'auto-déclarer vérifiés.
 - Aucun secret privilégié dans le navigateur.
 
 ## Contrôles récents
-- Edge Function `finance-api` : ACTIVE, version 5, vérification JWT activée.
+- Edge Function `finance-api` : ACTIVE, version 6, vérification JWT activée.
 - Contrôles Supabase Security/Performance/Health : terminés, aucun avertissement signalé au dernier passage.
-- Vérification SQL : 22 tables avec RLS, 0 devise active, 0 portefeuille, 0 demande de transfert; RPC de transfert non exécutable par `authenticated` et exécutable par `service_role`.
-- Devises configurées : XOF, EUR, GBP, GHS, NGN, USD; toutes désactivées au dernier contrôle.
-- Aucun portefeuille, transfert ou paiement réel créé lors de ces modifications.
+- 2 index uniques de conformité présents.
+- Fonctions KYC/KYB exécutables uniquement par `service_role`, pas par `authenticated`.
+- 0 devise active et 0 portefeuille au dernier contrôle.
+- Aucun portefeuille, transfert ou paiement réel créé pendant ces changements.
 
 ## Limites importantes
-- La demande de transfert n'exécute pas de débit/crédit : elle crée seulement une demande en attente.
-- Aucun traitement des écritures comptables de transfert n'est encore activé.
-- Les demandes de portefeuille nécessitent encore un circuit d'approbation administrative.
-- Les parcours doivent être testés avec des comptes utilisateurs réels avant ouverture publique.
-- MFA, KYC/KYB, contrôles antifraude, limites et revue indépendante restent à finaliser.
-- Aucun connecteur Mobile Money ou bancaire n'est encore contractualisé ou intégré.
+- Une demande KYC/KYB n'est pas une vérification d'identité achevée; l'examen documentaire et la décision d'un agent habilité restent à construire.
+- Les demandes de portefeuille nécessitent un workflow d'approbation administrative avec séparation des tâches.
+- Les demandes de transfert ne débitent ni ne créditent les comptes; aucun moteur d'exécution comptable n'est activé.
+- Aucun connecteur Mobile Money ou bancaire n'est contractualisé ou intégré.
 - Aucun dépôt, retrait, encaissement ou transfert d'argent réel n'est disponible.
+- MFA, antifraude, limites approuvées, rapprochement, supervision, audits indépendants et tests utilisateurs restent requis.
 - L'absence d'avertissement Advisor ne vaut pas certification de sécurité.
 - Le traitement de fonds réels exige les autorisations applicables, des partenaires agréés, des contrats, la conformité opérationnelle et des audits indépendants.
 
 ## Prochaines étapes
-1. Tester inscription, confirmation e-mail, connexion et récupération de compte.
-2. Ajouter un workflow d'approbation à double contrôle pour les portefeuilles.
-3. Ajouter les contrôles de conformité, plafonds et surveillance.
-4. Construire l'espace marchand et le portail FINANCE CONNECT.
-5. Préparer les intégrations partenaires et les procédures de rapprochement.
-6. Développer l'application mobile et les tests de sécurité.
+1. Tester le parcours d'inscription et les demandes avec un vrai compte utilisateur.
+2. Construire une console d'administration séparée avec MFA et double approbation.
+3. Construire les processus documentaires KYC/KYB et les règles de conservation.
+4. Construire les outils commerçants et FINANCE CONNECT.
+5. Concevoir les adaptateurs de prestataires en environnement partenaire, sans clés ni transactions réelles avant contrat.
+6. Préparer rapprochement, supervision, tests indépendants et application mobile.
