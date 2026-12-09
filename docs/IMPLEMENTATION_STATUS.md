@@ -1,45 +1,60 @@
 # État d'avancement — ADDIBA FINANCE
 
-## Réalisé et déployé
-- Projet Supabase dédié : `rmowhbhemspyrgyonwag`.
-- Schémas séparés identité, finance, paiements, conformité et audit.
-- 23 tables métier et d'administration de base avec RLS activée au dernier inventaire; les nouvelles tables de conformité, approbation et rapprochement ont également RLS activée et accès client révoqué.
-- Grand livre en partie double et protections d'immuabilité.
-- Inscription, connexion, déconnexion, récupération de mot de passe et ADDIBA ID.
-- Edge Function `finance-api` version 12, JWT obligatoire.
-- Portefeuilles personnels et marchands : demandes atomiques, statut soumis à vérification et approbation.
-- Transferts : contrôles propriétaire, état portefeuille, devise, solde, idempotence et audit; aucune écriture débit/crédit exécutée.
-- KYC/KYB : demandes, inscriptions d'entreprises, anti-doublons et statuts contrôlés côté serveur.
-- Documents KYC/KYB : bucket Storage privé, liens d'envoi signés, formats PDF/JPEG/PNG, limite 8 Mo, confirmation et liens de lecture temporaires pour administrateurs habilités.
-- Revue administrative avec MFA TOTP/AAL2.
-- Double approbation distincte et identique pour dossiers KYC/KYB, documents et demandes de portefeuille.
-- Journalisation des premières et secondes décisions.
-- Espace utilisateur et console administrative mis à jour.
-- Tables préparatoires pour rapprochement, alertes de risque, adaptateurs de prestataires et clients FINANCE CONNECT.
+Dernière vérification opérationnelle : 9 décembre 2026.
 
-## Contrôles observés
-- Edge Function `finance-api` : ACTIVE, version 12, vérification JWT activée.
-- Supabase Security/Performance/Health Advisor : contrôles terminés, aucun avertissement au dernier passage.
-- Bucket `addiba-kyc-private` : privé, 8 Mo, PDF/JPEG/PNG.
-- Aucun administrateur actif au dernier contrôle; aucun compte n'a été promu automatiquement.
-- Les fonctions de double approbation sont réservées au rôle serveur; les décisions API exigent AAL2 et rôle métier.
-- Devises actives : 0; portefeuilles : 0 au dernier état mesuré.
+## Réalisé et déployé
+
+- Dépôt GitHub privé distinct : `kisbedoannagracia-ops/ADDIBA-FINANCE`.
+- Projet Supabase dédié : `rmowhbhemspyrgyonwag`, région `eu-central-1`, état `ACTIVE_HEALTHY`, PostgreSQL 17.
+- Schémas métier séparés : identité, finance, paiements, conformité et audit.
+- 31 tables métier contrôlées; RLS activée sur les 31 tables.
+- 9 tables sensibles sans politique RLS explicite restent en refus par défaut pour les rôles clients ordinaires.
+- Grand livre en partie double et protections d'immuabilité.
+- Authentification et identité ADDIBA préparées côté application.
+- Edge Function `finance-api` : ACTIVE, version 15, vérification JWT obligatoire.
+- Edge Function `finance-connect-api` : ACTIVE, version 4, authentification par clé API.
+- Portefeuilles personnels et marchands : demandes atomiques, statut soumis à vérification et approbation.
+- Transferts : contrôles propriétaire, état du portefeuille, devise, solde, idempotence et audit; aucune écriture débit/crédit exécutée.
+- KYC/KYB : demandes, inscriptions d'entreprises, anti-doublons et statuts contrôlés côté serveur.
+- Documents KYC/KYB : bucket Storage privé, liens d'envoi signés, PDF/JPEG/PNG, limite 8 Mo et accès temporaire contrôlé.
+- Revue administrative avec MFA TOTP/AAL2 et mécanisme de double approbation.
+- Tables préparatoires pour rapprochement, alertes de risque, adaptateurs de prestataires et clients FINANCE CONNECT.
+- Durcissement des écritures directes client sur les entreprises et demandes de transfert.
+- 21 migrations enregistrées dans l'historique Supabase au moment de la vérification.
+- Contrôles Supabase Security, Performance et Health terminés; aucun avertissement ou problème de sévérité warning/critical retourné par le contrôle demandé.
+
+## État opérationnel mesuré le 9 décembre 2026
+
+- Comptes Supabase Auth : 0.
+- Administrateurs actifs : 0.
+- Devises actives : 0.
+- Portefeuilles actifs : 0.
+- Comptes prestataires actifs : 0.
+- Entreprises enregistrées : 0.
 - Aucun paiement ou transfert d'argent réel exécuté.
+- Aucun flux Mobile Money ou bancaire réel activé.
+
+Ces compteurs décrivent l'état de la base au moment de la vérification; ils ne signifient pas que les fonctions correspondantes sont déjà ouvertes à la clientèle.
 
 ## Points restant obligatoires avant production
-- Ajouter et tester la validation de contenu des fichiers (antivirus, détection de type réelle), chiffrement et règles de conservation/suppression conformes.
-- Tester les flux de MFA et double approbation avec deux vrais comptes administrateurs distincts.
-- Définir l'identité des administrateurs et leur attribuer les rôles par une procédure indépendante et vérifiable.
+
+- Créer le compte fondateur avec l'adresse e-mail choisie par le fondateur, puis appliquer une procédure d'attribution de rôle administrateur indépendante et vérifiable. Aucun administrateur ne doit être créé ou promu automatiquement.
+- Tester les parcours Auth, e-mails, récupération de compte, MFA et double approbation avec deux comptes administrateurs distincts.
+- Ajouter et tester la validation réelle du contenu des fichiers (antivirus et détection de type), le chiffrement et les règles de conservation/suppression conformes.
 - Ajouter des tests automatisés, tests de pénétration et audit indépendant.
-- Finaliser le rapprochement avec fichiers/relevés réels de prestataires, gestion des exceptions et procédures de clôture.
-- Définir et valider les règles antifraude avec conformité; les tables d'alertes sont des fondations, pas un moteur antifraude certifié.
-- FINANCE CONNECT : portail développeur, gestion des clés, scopes, quotas, révocation, journalisation, documentation et environnement d'essai restent à finaliser.
-- Aucun connecteur Mobile Money ou bancaire n'est contractualisé ou actif. Il faut les contrats, identifiants et tests/certifications des prestataires.
-- Préparer les autorisations et la conformité applicables au Burkina Faso, UEMOA/CEDEAO/AES et marchés visés, avec des professionnels compétents.
+- Finaliser le rapprochement avec fichiers/relevés réels de prestataires, la gestion des exceptions et les procédures de clôture.
+- Définir et valider les règles antifraude avec les responsables conformité; les tables d'alertes sont des fondations, pas un moteur antifraude certifié.
+- FINANCE CONNECT : portail développeur, gestion des clés, scopes, quotas, révocation, journalisation, documentation et environnement d'intégration restent à finaliser.
+- Aucun connecteur Mobile Money ou bancaire n'est contractualisé ou actif. Les contrats, identifiants et tests/certifications des prestataires agréés sont nécessaires.
+- Déterminer la structure juridique, obtenir les avis et autorisations réglementaires applicables au Burkina Faso, dans l'UEMOA/CEDEAO/AES et dans chaque marché visé.
 - Préparer l'application mobile, la supervision et la continuité d'activité.
+- Définir l'origine web de production avant de remplacer la configuration CORS permissive par une liste d'origines exacte.
+- Préparer l'hébergement : le dépôt GitHub reste privé; aucun hébergement Hostinger n'a été acheté ni déployé à ce stade.
 
 ## Traçabilité de base de données
-Les changements récents ont été appliqués au projet Supabase par SQL direct. Ils doivent être retranscrits dans une migration SQL versionnée avant de pouvoir reconstruire le projet de manière reproductible. Ne pas prétendre qu'une migration versionnée a déjà été créée.
+
+Les changements récents ont été appliqués au projet Supabase par SQL direct. Les 21 migrations listées dans l'historique du projet ne constituent pas encore une garantie que le dépôt GitHub contient tous les fichiers SQL historiques correspondants. Les migrations manquantes doivent être récupérées depuis leur source exacte ou remplacées par une base de référence validée; ne pas reconstruire leur contenu à partir de leurs seuls noms.
 
 ## Règle de mise en service
-Aucune devise n'est activée et aucun flux de fonds réels n'est disponible tant que les autorisations, partenaires agréés, contrats, procédures opérationnelles et audits ne sont pas validés.
+
+Aucune devise n'est activée et aucun flux de fonds réels ne doit être ouvert tant que les autorisations, partenaires agréés, contrats, procédures opérationnelles, tests et audits requis ne sont pas validés.
