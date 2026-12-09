@@ -39,8 +39,9 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 </div></section>
 <section class="account" id="accountArea"><div class="panel"><div class="account-top"><div><h2>Mon espace</h2><div class="small" id="accountEmail"></div></div><button class="secondary" id="logoutButton" type="button">Déconnexion</button></div><div class="profile-box"><strong>Identité ADDIBA</strong><p id="identityStatus" class="small">Vérification de votre profil…</p><p class="small" id="addibaCode">Identifiant : chargement…</p></div>
 <div class="auth-wrap">
-<div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency"><option value="XOF">XOF — Franc CFA BCEAO</option></select><p class="small">La demande sera examinée. La devise et les opérations restent indisponibles tant que les validations nécessaires ne sont pas obtenues.</p><button id="walletRequestButton" type="button">Soumettre ma demande</button><div id="walletMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency" disabled><option value="">Aucune devise n'est actuellement activée</option></select><p class="small">Les devises sont configurées mais restent désactivées. L'ouverture de portefeuille sera disponible après les validations et l'activation officielle des services.</p><button id="walletRequestButton" type="button" disabled>Ouverture temporairement indisponible</button><div id="walletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
+<div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -77,13 +78,28 @@ async function loadFinanceAccount(){
   const data=await api('me');
   $('addibaCode').textContent='Identifiant : '+(data.identity?.addiba_id||'En cours de création');
   const result=await api('wallets');
-  if(!result.wallets?.length){$('walletList').textContent='Aucun portefeuille ouvert.';return;}
-  $('walletList').innerHTML=result.wallets.map(w=>{
+  const walletList=$('walletList');walletList.replaceChildren();
+  if(!result.wallets?.length){walletList.textContent='Aucun portefeuille ouvert.';}
+  for(const w of (result.wallets||[])){
+   const card=document.createElement('div');card.className='profile-box';
+   const title=document.createElement('strong');title.textContent=w.wallet_kind==='personal'?'Portefeuille personnel':'Portefeuille';
+   const status=document.createElement('p');status.className='small';status.textContent='Statut : '+w.status;
    const bs=(result.balances||[]).filter(b=>b.wallet_id===w.id);
-   const label=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
-   return '<div class="profile-box"><strong>'+w.wallet_kind+'</strong><p class="small">Statut : '+w.status+'</p><p class="small">'+label+'</p></div>';
-  }).join('');
- }catch(e){$('walletList').textContent=friendly(e);$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
+   const balance=document.createElement('p');balance.className='small';
+   balance.textContent=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
+   card.append(title,status,balance);walletList.append(card);
+  }
+  const history=await api('transfer_history');
+  const historyBox=$('transferHistory');historyBox.replaceChildren();
+  if(!history.requests?.length){historyBox.textContent='Aucune demande de transfert.';}
+  for(const item of (history.requests||[])){
+   const row=document.createElement('div');row.className='profile-box';
+   const ref=document.createElement('strong');ref.textContent=item.reference;
+   const details=document.createElement('p');details.className='small';
+   details.textContent=(Number(item.amount_minor).toLocaleString('fr-FR')+' '+item.currency_code+' · '+item.status+' · '+new Date(item.created_at).toLocaleString('fr-FR'));
+   row.append(ref,details);historyBox.append(row);
+  }
+ }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
 }
 async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
