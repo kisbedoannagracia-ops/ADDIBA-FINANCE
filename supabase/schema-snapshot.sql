@@ -2,7 +2,7 @@
 -- Captured: 2026-12-09 UTC
 -- Project: rmowhbhemspyrgyonwag (PostgreSQL 17)
 -- IMPORTANT: Reference snapshot only; NOT a migration for an existing database.
--- It does not replace the 19 original migration scripts or a tested restore.
+-- It does not replace the 20 original migration scripts or a tested restore.
 -- Review Supabase-managed dependencies, extensions, auth/storage schemas, owners,
 -- sequences, grants, policies, settings and secrets before restoring in isolation.
 create schema if not exists audit;
