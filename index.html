@@ -133,6 +133,11 @@ async function loadFinanceAccount(){
    const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+v.status+' · '+new Date(v.created_at).toLocaleDateString('fr-FR');
    row.append(title,detail);vbox.append(row);
   }
+  const docsBox=$('kycDocuments');docsBox.replaceChildren();
+  if(!(verification.documents||[]).length){docsBox.textContent='Aucun document envoyé.';}
+  for(const doc of verification.documents||[]){
+   const p=document.createElement('p');p.className='small';p.textContent=doc.document_type+' · '+doc.status+' · '+new Date(doc.created_at).toLocaleDateString('fr-FR');docsBox.append(p);
+  }
  }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
 }
 async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
