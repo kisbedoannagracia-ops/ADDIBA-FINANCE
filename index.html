@@ -41,17 +41,17 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="auth-wrap">
 <div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency" disabled><option value="">Aucune devise n'est actuellement activée</option></select><p class="small">Les devises sont configurées mais restent désactivées. L'ouverture de portefeuille sera disponible après les validations et l'activation officielle des services.</p><button id="walletRequestButton" type="button" disabled>Ouverture temporairement indisponible</button><div id="walletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
-<div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div><div class="panel"><h2>Nouvelle demande de transfert</h2><p class="small">Saisis l'identifiant ADDIBA du bénéficiaire. Une demande ne débite aucun portefeuille et ne crédite aucun bénéficiaire.</p><label for="transferSender">Portefeuille expéditeur</label><select id="transferSender"><option value="">Aucun portefeuille actif</option></select><label for="transferRecipientId">Identifiant ADDIBA du bénéficiaire</label><input id="transferRecipientId" maxlength="80" placeholder="Identifiant ADDIBA du bénéficiaire" autocomplete="off"><label for="transferCurrency">Devise</label><select id="transferCurrency"><option value="">Aucune devise active</option></select><label for="transferAmount">Montant</label><input id="transferAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"><button id="transferRequestButton" type="button" disabled>Soumettre une demande</button><div id="transferRequestMessage" class="message" role="status"></div></div>
+<div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div>
 <div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents sont stockés dans un espace privé. Formats PDF, JPEG ou PNG, 8 Mo maximum par fichier.</p><button id="kycButton" type="button">Demander la vérification personnelle</button><label for="kycCaseSelect">Dossier de vérification</label><select id="kycCaseSelect"><option value="">Aucun dossier en attente</option></select><label for="kycDocumentType">Type de document</label><select id="kycDocumentType"><option value="identity_front">Pièce d'identité — recto</option><option value="identity_back">Pièce d'identité — verso</option><option value="proof_of_address">Justificatif de domicile</option><option value="business_registration">Document d'entreprise</option><option value="beneficial_owner">Bénéficiaire effectif</option><option value="other">Autre</option></select><label for="kycFile">Choisir un document</label><input id="kycFile" type="file" accept="application/pdf,image/jpeg,image/png"><button id="kycUploadButton" type="button">Téléverser le document en privé</button><div id="kycMessage" class="message" role="status"></div><div id="kycDocuments" class="small"></div></div>
 <div class="panel"><h2>Enregistrer une entreprise</h2>
 <label for="businessName">Dénomination légale</label><input id="businessName" maxlength="160" placeholder="Nom officiel de l'entreprise">
 <label for="businessCountry">Pays (code ISO à 2 lettres)</label><input id="businessCountry" maxlength="2" value="BF" placeholder="BF">
 <label for="businessRegistration">Numéro d'immatriculation (facultatif)</label><input id="businessRegistration" maxlength="80" placeholder="Numéro officiel">
 <button id="businessButton" type="button">Soumettre l'entreprise pour vérification</button><div id="businessMessage" class="message" role="status"></div></div>
-<div class="panel"><h2>Portefeuille commerçant</h2><p class="small">Disponible uniquement pour une entreprise vérifiée et une devise officiellement activée.</p><label for="merchantBusiness">Entreprise vérifiée</label><select id="merchantBusiness" disabled><option value="">Aucune entreprise éligible</option></select><label for="merchantCurrency">Devise</label><select id="merchantCurrency" disabled><option value="">Aucune devise active</option></select><button id="merchantWalletButton" type="button" disabled>Demander un portefeuille commerçant</button><div id="merchantWalletMessage" class="message" role="status"></div></div><div class="panel"><h2>FINANCE CONNECT — accès développeur</h2><p class="small">Crée des clés API de lecture pour une entreprise vérifiée. La clé complète n'est affichée qu'une seule fois. La gestion des clés exige une authentification MFA (AAL2).</p><label for="connectBusiness">Entreprise vérifiée</label><select id="connectBusiness"><option value="">Aucune entreprise vérifiée</option></select><label for="connectClientName">Nom de l'application</label><input id="connectClientName" maxlength="80" placeholder="Ex. : ERP de mon entreprise"><label><input type="checkbox" id="connectScopeCurrencies" checked style="width:auto"> Lire le catalogue des devises</label><label><input type="checkbox" id="connectScopeBusiness" checked style="width:auto"> Lire le statut de l'entreprise</label><button id="connectCreateButton" type="button" disabled>Créer une clé API</button><div id="connectMessage" class="message" role="status"></div><div id="connectKeyReveal" class="profile-box" hidden><strong>Copie cette clé maintenant</strong><p class="small">Elle ne sera plus affichée après fermeture ou actualisation de cette page.</p><code id="connectKeyValue" style="display:block;overflow-wrap:anywhere"></code><button class="secondary" id="connectCopyButton" type="button">Copier la clé</button></div><h3>Mes applications API</h3><div id="connectClientList" class="small">Chargement…</div><p class="small">API en lecture seule : <code>/functions/v1/finance-connect-api/v1/currencies</code> et <code>/functions/v1/finance-connect-api/v1/business/status</code>. Aucun encaissement ni transfert réel n'est exposé.</p></div>
+<div class="panel"><h2>Portefeuille commerçant</h2><p class="small">Disponible uniquement pour une entreprise vérifiée et une devise officiellement activée.</p><label for="merchantBusiness">Entreprise vérifiée</label><select id="merchantBusiness" disabled><option value="">Aucune entreprise éligible</option></select><label for="merchantCurrency">Devise</label><select id="merchantCurrency" disabled><option value="">Aucune devise active</option></select><button id="merchantWalletButton" type="button" disabled>Demander un portefeuille commerçant</button><div id="merchantWalletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes vérifications</h2><div id="verificationList" class="small">Chargement…</div></div>
 <div class="panel"><h2>Sécurité administrateur</h2><p class="small">Les décisions sensibles exigent une authentification TOTP (AAL2). Configure ton application d'authentification si tu es administrateur habilité.</p><button id="mfaEnrollButton" class="secondary" type="button">Configurer l'authentification TOTP</button><div id="mfaQr"></div><label for="mfaCode">Code de l'application d'authentification</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres"><button id="mfaVerifyButton" type="button">Vérifier le code MFA</button><div id="mfaMessage" class="message" role="status"></div></div>
-<div class="panel"><h2>Validation des clés FINANCE CONNECT</h2><p class="small">Réservé aux administrateurs avec MFA. Chaque clé exige deux approbations concordantes de personnes distinctes.</p><button id="adminConnectLoadButton" class="secondary" type="button">Charger les clés en attente</button><div id="adminConnectMessage" class="message" role="status"></div><div id="adminConnectQueue"></div></div><div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
+<div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
 <section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
@@ -67,7 +67,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
 const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let pendingTransferIdempotencyKey='';
 const $=id=>document.getElementById(id);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
@@ -100,11 +99,6 @@ async function loadFinanceAccount(){
    balance.textContent=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
    card.append(title,status,balance);walletList.append(card);
   }
-  const senderSelect=$('transferSender');senderSelect.replaceChildren();
-  const activeWallets=(result.wallets||[]).filter(w=>w.status==='active' && w.wallet_kind==='personal');
-  const senderOpt=document.createElement('option');senderOpt.value='';senderOpt.textContent=activeWallets.length?'Choisir un portefeuille':'Aucun portefeuille personnel actif';senderSelect.append(senderOpt);
-  for(const w of activeWallets){const o=document.createElement('option');o.value=w.id;o.textContent='Portefeuille personnel · '+new Date(w.created_at).toLocaleDateString('fr-FR');senderSelect.append(o);}
-  $('transferRequestButton').disabled=!activeWallets.length;
   const history=await api('transfer_history');
   const historyBox=$('transferHistory');historyBox.replaceChildren();
   if(!history.requests?.length){historyBox.textContent='Aucune demande de transfert.';}
@@ -124,17 +118,6 @@ async function loadFinanceAccount(){
   const currencySelect=$('merchantCurrency');currencySelect.replaceChildren();
   const currencyOption=document.createElement('option');currencyOption.value='';currencyOption.textContent=currencies.currencies?.length?'Choisir une devise':'Aucune devise active';currencySelect.append(currencyOption);
   for(const c of (currencies.currencies||[])){const option=document.createElement('option');option.value=c.code;option.textContent=c.code+' — '+c.name;currencySelect.append(option);}
-  const transferCurrency=$('transferCurrency');transferCurrency.replaceChildren();
-  const transferOpt=document.createElement('option');transferOpt.value='';transferOpt.textContent=(currencies.currencies||[]).length?'Choisir une devise':'Aucune devise active';transferCurrency.append(transferOpt);
-  for(const c of (currencies.currencies||[])){const o=document.createElement('option');o.value=c.code;o.textContent=c.code+' — '+c.name;o.dataset.minorUnit=String(c.minor_unit);transferCurrency.append(o);}
-  transferCurrency.disabled=!(currencies.currencies||[]).length;
-  $('transferRequestButton').disabled=!activeWallets.length||!(currencies.currencies||[]).length;
-  const connectBusiness=$('connectBusiness');connectBusiness.replaceChildren();
-  const verifiedBusinesses=(verification.businesses||[]).filter(b=>b.verification_status==='verified');
-  const connectOpt=document.createElement('option');connectOpt.value='';connectOpt.textContent=verifiedBusinesses.length?'Choisir une entreprise vérifiée':'Aucune entreprise vérifiée';connectBusiness.append(connectOpt);
-  for(const b of verifiedBusinesses){const o=document.createElement('option');o.value=b.id;o.textContent=b.legal_name;connectBusiness.append(o);}
-  $('connectCreateButton').disabled=!verifiedBusinesses.length;
-  await loadConnectClients();
   businessSelect.disabled=!eligibleBusinesses.length;currencySelect.disabled=!(currencies.currencies||[]).length;
   $('merchantWalletButton').disabled=!eligibleBusinesses.length||!(currencies.currencies||[]).length;
   const caseSelect=$('kycCaseSelect');caseSelect.replaceChildren();
@@ -156,14 +139,6 @@ async function loadFinanceAccount(){
    const p=document.createElement('p');p.className='small';p.textContent=doc.document_type+' · '+doc.status+' · '+new Date(doc.created_at).toLocaleDateString('fr-FR');docsBox.append(p);
   }
  }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
-}
-
-async function loadConnectClients(){
- const box=$('connectClientList');box.replaceChildren();
- try{const r=await api('connect_clients_list');if(!r.clients?.length){box.textContent='Aucune application API enregistrée.';return;}
- for(const c of r.clients){const row=document.createElement('div');row.className='profile-box';const title=document.createElement('strong');title.textContent=c.client_name;const p=document.createElement('p');p.className='small';p.textContent=(c.business_name||'Entreprise')+' · '+c.status+' · '+(c.scopes||[]).join(', ')+' · '+new Date(c.created_at).toLocaleDateString('fr-FR');row.append(title,p);
- if(c.status!=='revoked'){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Révoquer cette clé';b.addEventListener('click',async()=>{b.disabled=true;try{await api('connect_clients_revoke',{client_id:c.id});message('connectMessage','Clé révoquée.');await loadConnectClients();}catch(e){message('connectMessage',friendly(e));b.disabled=false;}});row.append(b);}box.append(row);}
- }catch(e){box.textContent=friendly(e);}
 }
 async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
@@ -210,28 +185,6 @@ $('merchantWalletButton').addEventListener('click',async()=>{
   message('merchantWalletMessage',r.message||'Demande enregistrée.');await loadFinanceAccount();
  }catch(e){message('merchantWalletMessage',friendly(e))}
  setBusy('merchantWalletButton',false,'Demander un portefeuille commerçant');
-});
-
-$('adminConnectLoadButton').addEventListener('click',async()=>{
- setBusy('adminConnectLoadButton',true,'Chargement…');const box=$('adminConnectQueue');box.replaceChildren();
- try{
-  const r=await api('admin_connect_client_queue');
-  if(!r.clients?.length){box.textContent='Aucune clé en attente.';}
-  for(const c of r.clients||[]){
-   const row=document.createElement('div');row.className='profile-box';
-   const title=document.createElement('strong');title.textContent=c.client_name+' · '+c.business_name;
-   const detail=document.createElement('p');detail.className='small';detail.textContent='Autorisations : '+(c.scopes||[]).join(', ')+' · Créée le '+new Date(c.created_at).toLocaleDateString('fr-FR');
-   const actions=document.createElement('div');actions.className='auth-wrap';
-   for(const decision of ['approved','rejected']){
-    const btn=document.createElement('button');btn.type='button';btn.className=decision==='approved'?'':'secondary';btn.textContent=decision==='approved'?'Approuver / confirmer':'Refuser / confirmer';
-    btn.addEventListener('click',async()=>{btn.disabled=true;try{const result=await api('admin_review_connect_client',{client_id:c.id,decision});message('adminConnectMessage',result.message||'Décision enregistrée.');$('adminConnectLoadButton').click();}catch(e){message('adminConnectMessage',friendly(e));btn.disabled=false;}});
-    actions.append(btn);
-   }
-   row.append(title,detail,actions);box.append(row);
-  }
-  message('adminConnectMessage','File de validation chargée. Chaque décision doit être confirmée par un second administrateur distinct.');
- }catch(e){message('adminConnectMessage',friendly(e));}
- setBusy('adminConnectLoadButton',false,'Charger les clés en attente');
 });
 $('adminLoadButton').addEventListener('click',async()=>{
  setBusy('adminLoadButton',true,'Chargement de la file');
@@ -332,18 +285,6 @@ $('mfaVerifyButton').addEventListener('click',async()=>{
   message('mfaMessage','Authentification multifacteur vérifiée. Tu peux maintenant accéder aux fonctions administratives si ton compte possède un rôle autorisé.');
  }catch(e){message('mfaMessage',friendly(e))}
 });
-
-$('transferRequestButton').addEventListener('click',async()=>{
- const sender=$('transferSender').value,recipient=$('transferRecipientId').value.trim().toUpperCase(),currency=$('transferCurrency').value,amount=Number($('transferAmount').value),minorUnit=Number($('transferCurrency').selectedOptions[0]?.dataset.minorUnit??2);
- if(!sender||!recipient||!currency||!Number.isFinite(amount)||amount<=0){message('transferRequestMessage','Renseigne les champs et un montant valide.');return;}
- const amountMinor=Math.round(amount*10**minorUnit);if(!Number.isSafeInteger(amountMinor)||Math.abs(amountMinor/10**minorUnit-amount)>1e-8){message('transferRequestMessage','Trop de décimales pour cette devise.');return;}
- setBusy('transferRequestButton',true,'Envoi…');try{const r=await api('request_transfer',{sender_wallet_id:sender,recipient_addiba_id:recipient,currency_code:currency,amount_minor:amountMinor,idempotency_key:(pendingTransferIdempotencyKey||(pendingTransferIdempotencyKey=crypto.randomUUID()))});message('transferRequestMessage',r.message||'Demande enregistrée sans mouvement d’argent.');pendingTransferIdempotencyKey='';$('transferAmount').value='';await loadFinanceAccount();}catch(e){message('transferRequestMessage',friendly(e));}setBusy('transferRequestButton',false,'Soumettre une demande');
-});
-$('connectCreateButton').addEventListener('click',async()=>{
- const scopes=[];if($('connectScopeCurrencies').checked)scopes.push('read:currencies');if($('connectScopeBusiness').checked)scopes.push('read:business_status');if(!scopes.length){message('connectMessage','Choisis au moins une autorisation.');return;}
- setBusy('connectCreateButton',true,'Création…');try{const r=await api('connect_clients_create',{business_id:$('connectBusiness').value,client_name:$('connectClientName').value.trim(),scopes});$('connectKeyValue').textContent=r.api_key;$('connectKeyReveal').hidden=false;message('connectMessage','Clé créée. Copie-la maintenant : elle ne sera plus révélée ensuite.');$('connectClientName').value='';await loadConnectClients();}catch(e){message('connectMessage',friendly(e));}setBusy('connectCreateButton',false,'Créer une clé API');
-});
-$('connectCopyButton').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('connectKeyValue').textContent);message('connectMessage','Clé copiée. Conserve-la dans un gestionnaire de secrets.');}catch(e){message('connectMessage','Sélectionne la clé et copie-la manuellement.');}});
 $('walletRequestButton').addEventListener('click',async()=>{
  setBusy('walletRequestButton',true,'Soumettre ma demande');
  try{
