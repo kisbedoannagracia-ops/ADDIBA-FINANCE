@@ -63,3 +63,10 @@
 
 ## Limites
 Cet audit technique ne constitue ni une certification, ni un avis juridique, ni une autorisation d'exercer une activité financière. Aucune devise, aucun administrateur, aucun prestataire et aucun flux d'argent réel n'a été activé pendant ce contrôle.
+
+
+## Correctif de contrôle des demandes de transfert — 11:40 UTC
+- Migration `20261209114006_transfer_idempotency_payload_integrity` appliquée et vérifiée dans Supabase.
+- Une clé d'idempotence est désormais verrouillée transactionnellement; une répétition identique retourne la demande initiale même si le solde a changé.
+- La réutilisation de la même clé avec un propriétaire, un portefeuille, un montant ou une devise différents est rejetée.
+- Le correctif n'effectue toujours aucun débit/crédit. Les tests d'intégration avec comptes et portefeuilles actifs restent à faire; le projet ne dispose actuellement d'aucun portefeuille ni devise active.
