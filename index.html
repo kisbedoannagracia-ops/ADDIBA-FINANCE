@@ -314,7 +314,7 @@ $('mfaVerifyButton').addEventListener('click',async()=>{
   let challengeId=pendingMfaChallengeId;
   if(!challengeId){const challenge=await supabase.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;challengeId=challenge.data.id;}
   const code=$('mfaCode').value.trim();
-  if(!/^\\d{6}$/.test(code))throw new Error('Saisis le code à 6 chiffres de ton application d’authentification.');
+  if(!/^\d{6}$/.test(code))throw new Error('Saisis le code à 6 chiffres de ton application d’authentification.');
   const verify=await supabase.auth.mfa.verify({factorId:mfaFactorId,challengeId,code});
   if(verify.error)throw verify.error;
   pendingMfaChallengeId='';pendingMfaFactorId='';$('mfaCode').value='';
