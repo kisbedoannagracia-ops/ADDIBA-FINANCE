@@ -13,6 +13,7 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 - Authentification et identité ADDIBA préparées côté application.
 - Edge Function `finance-api` : ACTIVE, version 15, vérification JWT obligatoire.
 - Edge Function `finance-connect-api` : ACTIVE, version 4, authentification par clé API.
+- Les sources `supabase/functions/finance-api/index.ts` et `supabase/functions/finance-connect-api/index.ts` ont été récupérées depuis Supabase et comparées au code déployé : correspondance exacte (27 455 et 3 519 caractères respectivement) au 9 décembre 2026.
 - Portefeuilles personnels et marchands : demandes atomiques, statut soumis à vérification et approbation.
 - Transferts : contrôles propriétaire, état du portefeuille, devise, solde, idempotence et audit; aucune écriture débit/crédit exécutée.
 - KYC/KYB : demandes, inscriptions d'entreprises, anti-doublons et statuts contrôlés côté serveur.
@@ -21,7 +22,7 @@ Dernière vérification opérationnelle : 9 décembre 2026.
 - Tables préparatoires pour rapprochement, alertes de risque, adaptateurs de prestataires et clients FINANCE CONNECT.
 - Durcissement des écritures directes client sur les entreprises et demandes de transfert.
 - 21 migrations enregistrées dans l'historique Supabase au moment de la vérification.
-- Contrôles Supabase Security, Performance et Health terminés; aucun avertissement ou problème de sévérité warning/critical retourné par le contrôle demandé.
+- Contrôles Supabase Security, Performance et Health terminés; aucun avertissement ou problème de sévérité warning/critical retourné par le contrôle demandé. Le journal Auth contient toutefois des avis de dépréciation GoTrue concernant `GOTRUE_JWT_DEFAULT_GROUP_NAME` et `GOTRUE_JWT_ADMIN_GROUP_NAME`; à traiter avec le fournisseur/paramétrage du projet.
 
 ## État opérationnel mesuré le 9 décembre 2026
 
@@ -48,7 +49,7 @@ Ces compteurs décrivent l'état de la base au moment de la vérification; ils n
 - Aucun connecteur Mobile Money ou bancaire n'est contractualisé ou actif. Les contrats, identifiants et tests/certifications des prestataires agréés sont nécessaires.
 - Déterminer la structure juridique, obtenir les avis et autorisations réglementaires applicables au Burkina Faso, dans l'UEMOA/CEDEAO/AES et dans chaque marché visé.
 - Préparer l'application mobile, la supervision et la continuité d'activité.
-- Définir l'origine web de production avant de remplacer la configuration CORS permissive par une liste d'origines exacte.
+- Définir l'origine web de production avant de remplacer la configuration CORS permissive (`Access-Control-Allow-Origin: *`) de `finance-api` par une liste d'origines exacte. Ne pas restreindre avant de connaître le domaine final, mais ne pas ouvrir la production avec cette configuration permissive.
 - Préparer l'hébergement : le dépôt GitHub reste privé; aucun hébergement Hostinger n'a été acheté ni déployé à ce stade.
 
 ## Traçabilité de base de données
@@ -58,3 +59,7 @@ Les changements récents ont été appliqués au projet Supabase par SQL direct.
 ## Règle de mise en service
 
 Aucune devise n'est activée et aucun flux de fonds réels ne doit être ouvert tant que les autorisations, partenaires agréés, contrats, procédures opérationnelles, tests et audits requis ne sont pas validés.
+
+## Vérification des journaux
+
+Le contrôle des journaux récents (fenêtre par défaut des dernières 24 heures) a relevé des réponses HTTP 200 sur les points de santé Supabase et des avis de dépréciation Auth. Les journaux examinés ne démontrent pas encore des appels fonctionnels de bout en bout aux deux Edge Functions; ces parcours doivent être testés avec un compte authentifié et des scénarios dédiés.
