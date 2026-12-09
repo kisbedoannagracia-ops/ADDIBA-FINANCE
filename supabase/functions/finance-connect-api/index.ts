@@ -26,6 +26,7 @@ Deno.serve(async (req:Request) => {
   const {data:rateId,error:rateError}=await db.schema("payments").rpc("register_connect_api_request",{p_client_id:client.id});
   if(rateError) {
     if(rateError.message?.includes("Limite de 60")) return json(429,{error:"Limite de 60 requêtes par minute atteinte."});
+    if(rateError.message?.includes("inactive ou révoquée")) return json(401,{error:"Clé API inactive ou révoquée."});
     return json(503,{error:"Contrôle de débit indisponible."});
   }
 
