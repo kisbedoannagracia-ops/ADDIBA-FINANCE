@@ -6,6 +6,7 @@ Le projet dispose d'un premier schéma PostgreSQL et d'un portail d'accès. L'in
 ## Contrôles déjà posés
 - Supabase Auth pour l'inscription, la connexion, la déconnexion et la récupération du mot de passe.
 - Clé publishable uniquement côté navigateur; aucune clé service_role dans le frontend.
+- Sources des Edge Functions récupérées depuis Supabase et comparées exactement aux versions déployées le 9 décembre 2026; aucun secret statique n'a été ajouté au dépôt.
 - Schémas métier séparés : identity, finance, payments, compliance et audit.
 - RLS activée sur les tables métier.
 - Refus explicite côté base pour les tables sans politique d'accès métier.
@@ -23,6 +24,8 @@ Le projet dispose d'un premier schéma PostgreSQL et d'un portail d'accès. L'in
 - Validation des signatures des webhooks, protection contre rejeu et idempotence.
 - Limites de débit, détection de fraude, alertes et traitement des incidents.
 - Sauvegardes testées, plan de reprise, supervision et tests de charge.
+- Avant hébergement public, remplacer le CORS `*` de `finance-api` par l'origine HTTPS exacte du site; l'origine finale n'est pas encore connue car aucun hébergement/domaine n'a été acheté.
+- Ajouter antivirus/analyse de contenu réelle pour les pièces KYC : la validation actuelle du type MIME et de la taille ne constitue pas une analyse antivirus.
 - Revue indépendante et tests d'intrusion avant toute mise en service financière.
 
 ## Données sensibles
