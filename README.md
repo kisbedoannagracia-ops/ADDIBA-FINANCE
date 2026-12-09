@@ -13,7 +13,7 @@ Plateforme financière du Groupe ADDIBA — dépôt privé de développement.
 
 ## État opérationnel
 
-Au contrôle du 9 décembre 2026, le projet Supabase est `ACTIVE_HEALTHY` (PostgreSQL 17), mais aucun compte Auth, administrateur actif, devise active, portefeuille actif, prestataire actif ou entreprise n'est enregistré. Aucun transfert ou paiement réel n'est activé.
+Au contrôle du 9 décembre 2026, le projet Supabase est `ACTIVE_HEALTHY` (PostgreSQL 17). Un compte Auth, un profil fondateur (statut `pending`) et un rôle `super_admin` actif sont présents. Aucune devise active, aucun portefeuille actif, aucune entreprise, aucune demande de transfert ni aucun compte prestataire actif n'est enregistré. Aucun transfert ou paiement réel n'est activé.
 
 Ce dépôt ne constitue donc pas un service financier ouvert au public. Les interfaces et fonctions disponibles sont un socle technique en cours de construction.
 
