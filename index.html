@@ -1,45 +1,89 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101f3c">
-  <meta name="description" content="ADDIBA FINANCE — prototype de démonstration en simulation.">
-  <title>ADDIBA FINANCE — Prototype</title>
-  <style>
-    :root{color-scheme:light;--navy:#101f3c;--navy2:#1b365c;--green:#20bd83;--bg:#f5f7fb;--ink:#18263d;--muted:#68758a;--line:#e3e9f1}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    header{background:var(--navy);color:white;padding:20px max(20px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    .brand{font-size:1.25rem;font-weight:800;letter-spacing:.02em}.brand span{color:var(--green)}
-    .status{border:1px solid #f2d58b;background:#fff4d7;color:#6e4b00;border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;letter-spacing:.06em}
-    main{max-width:1080px;margin:36px auto;padding:0 20px}.intro{margin-bottom:26px}.intro h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;color:var(--navy);margin:0 0 10px}.intro p{color:var(--muted);max-width:700px;margin:0}
-    .notice{background:#fff;border:1px solid #f0d58c;border-left:4px solid #d6a32b;padding:14px 16px;border-radius:10px;margin:24px 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 16px #172b4508}.card h2{font-size:1.05rem;color:var(--navy);margin:0 0 8px}.card p{margin:0;color:var(--muted);font-size:.92rem}
-    .mark{width:38px;height:38px;border-radius:11px;background:#e8f8f1;color:#08784f;display:grid;place-items:center;font-weight:900;margin-bottom:14px}
-    footer{max-width:1080px;margin:34px auto 0;padding:18px 20px 30px;color:var(--muted);font-size:.82rem}
-    a{color:var(--navy2)}:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101f3c"><meta name="description" content="ADDIBA FINANCE — espace financier sécurisé.">
+<title>ADDIBA FINANCE</title>
+<style>
+:root{--navy:#101f3c;--navy2:#1b365c;--green:#20bd83;--bg:#f5f7fb;--ink:#17243a;--muted:#65738a;--line:#e2e8f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:17px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-size:1.25rem;font-weight:850;letter-spacing:.025em}.brand span{color:var(--green)}.headnote{font-size:.78rem;color:#d5deeb}
+main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gradient(125deg,var(--navy),var(--navy2));color:white;border-radius:20px;padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:1.4fr .8fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:0 0 14px}.hero p{max-width:650px;color:#d8e2ef;margin:0}.hero-mark{justify-self:end;border:1px solid #ffffff35;border-radius:22px;padding:25px 30px;text-align:center}.hero-mark strong{font-size:2rem;letter-spacing:.06em}.hero-mark small{display:block;color:#c5d2e4}
+.notice{margin:20px 0;background:#fff;border:1px solid #dbe6e1;border-left:4px solid var(--green);padding:14px 16px;border-radius:12px;color:#39485b}
+.section-title{color:var(--navy);font-size:1.35rem;margin:28px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;min-height:145px}.glyph{width:36px;height:36px;border-radius:10px;background:#e7f8f1;color:#08784f;display:grid;place-items:center;font-weight:850;margin-bottom:12px}.card h3{margin:0 0 5px;color:var(--navy);font-size:1rem}.card p{margin:0;color:var(--muted);font-size:.88rem}.state{display:inline-block;margin-top:12px;font-size:.72rem;color:#65738a;background:#f0f3f7;border-radius:20px;padding:4px 9px}
+.auth-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.panel h2{margin:0 0 14px;color:var(--navy);font-size:1.15rem}label{display:block;font-size:.82rem;font-weight:650;margin:10px 0 5px}input{width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:9px;font:inherit;background:white;color:var(--ink)}input:focus{outline:2px solid #20bd8366;border-color:var(--green)}button{border:0;border-radius:9px;background:var(--green);color:#062c20;font-weight:800;padding:12px 17px;font:inherit;cursor:pointer;width:100%;margin-top:14px}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:.55;cursor:not-allowed}.small{font-size:.78rem;color:var(--muted)}.message{margin-top:12px;padding:10px 12px;border-radius:9px;background:#f0f5f8;color:#33445b;font-size:.86rem;display:none}.message.show{display:block}.account{display:none}.account.show{display:block}.account-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.account-top button{width:auto;margin:0}.profile-box{background:#f5f8fb;border-radius:12px;padding:15px;margin-top:14px}.profile-box strong{color:var(--navy)}footer{max-width:1120px;margin:28px auto;padding:0 18px 28px;color:var(--muted);font-size:.8rem}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero-mark{justify-self:start}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auth-wrap{grid-template-columns:1fr}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.headnote{display:none}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">ADDIBA <span>FINANCE</span></div>
-    <div class="status" role="status">MODE SIMULATION</div>
-  </header>
-  <main>
-    <section class="intro">
-      <h1>La base d’une nouvelle expérience financière.</h1>
-      <p>Une plateforme modulaire pensée pour les particuliers, les commerçants et les entreprises, avec une priorité donnée à la sécurité, à la transparence et à l’interopérabilité.</p>
-    </section>
-    <div class="notice"><strong>Environnement de démonstration uniquement.</strong> Aucun argent réel n’est accepté, aucun portefeuille réel n’est ouvert et aucun paiement ou transfert n’est exécuté.</div>
-    <section class="grid" aria-label="Modules en préparation">
-      <article class="card"><div class="mark" aria-hidden="true">ID</div><h2>ADDIBA ID</h2><p>Identité et accès communs, avec séparation stricte des droits et des données entre les produits.</p></article>
-      <article class="card"><div class="mark" aria-hidden="true">W</div><h2>Portefeuilles</h2><p>Conception de portefeuilles particuliers et marchands, organisés par devise.</p></article>
-      <article class="card"><div class="mark" aria-hidden="true">↔</div><h2>Paiements et transferts</h2><p>Orchestration des opérations et connecteurs partenaires, non activés dans ce prototype.</p></article>
-      <article class="card"><div class="mark" aria-hidden="true">≡</div><h2>Grand livre</h2><p>Comptabilité en partie double, traçabilité et rapprochement financier.</p></article>
-      <article class="card"><div class="mark" aria-hidden="true">✓</div><h2>Conformité et risques</h2><p>Contrôles d’identité, limites, surveillance et gestion des alertes à concevoir.</p></article>
-      <article class="card"><div class="mark" aria-hidden="true">API</div><h2>FINANCE CONNECT</h2><p>Future interface d’intégration destinée aux entreprises et partenaires autorisés.</p></article>
-    </section>
-  </main>
-  <footer>© ADDIBA FINANCE — Projet en conception. Les fonctionnalités réelles dépendront des validations juridiques, réglementaires, techniques et partenariales nécessaires.</footer>
-</body>
-</html>
+<header><div class="brand">ADDIBA <span>FINANCE</span></div><div class="headnote">Espace financier sécurisé</div></header>
+<main>
+<section class="hero"><div><h1>La finance connectée, en toute confiance.</h1><p>Un espace conçu pour les particuliers, les commerçants et les entreprises. Identité sécurisée, gestion financière structurée et interopérabilité au cœur de l'expérience.</p></div><div class="hero-mark"><strong>ADDIBA</strong><small>FINANCE · UEMOA & international</small></div></section>
+<div class="notice"><strong>Ouverture progressive des services.</strong> L'inscription et l'accès au compte sont disponibles. Les opérations financières réelles seront activées uniquement après les validations réglementaires et les accords avec des prestataires agréés. Aucun dépôt ni transfert d'argent n'est proposé à ce stade.</div>
+<section id="authArea">
+<h2 class="section-title">Accéder à ADDIBA FINANCE</h2>
+<div class="auth-wrap">
+<form class="panel" id="signupForm"><h2>Créer mon accès</h2>
+<label for="name">Nom complet</label><input id="name" name="name" autocomplete="name" required maxlength="100">
+<label for="signupEmail">Adresse e-mail</label><input id="signupEmail" name="email" type="email" autocomplete="email" required>
+<label for="signupPassword">Mot de passe</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="10" required>
+<p class="small">Utilise un mot de passe long et unique. La confirmation peut être envoyée par e-mail.</p>
+<button id="signupButton" type="submit">Créer mon compte</button><div id="signupMessage" class="message" role="status"></div></form>
+<form class="panel" id="loginForm"><h2>Me connecter</h2>
+<label for="loginEmail">Adresse e-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" required>
+<label for="loginPassword">Mot de passe</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+<button id="loginButton" type="submit">Se connecter</button><button class="secondary" id="resetButton" type="button">Mot de passe oublié</button><div id="loginMessage" class="message" role="status"></div></form>
+</div></section>
+<section class="account" id="accountArea"><div class="panel"><div class="account-top"><div><h2>Mon espace</h2><div class="small" id="accountEmail"></div></div><button class="secondary" id="logoutButton" type="button">Déconnexion</button></div><div class="profile-box"><strong>Identité ADDIBA</strong><p id="identityStatus" class="small">Vérification de votre profil…</p><p class="small">La création de l'identifiant ADDIBA est gérée de manière sécurisée par le serveur.</p></div></div></section>
+<h2 class="section-title">Les services ADDIBA FINANCE</h2>
+<section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
+<article class="card"><div class="glyph">W</div><h3>Portefeuilles</h3><p>Comptes personnels et marchands, avec suivi par devise.</p><span class="state">Activation réglementaire requise</span></article>
+<article class="card"><div class="glyph">↔</div><h3>Transferts</h3><p>Transferts internes et interopérabilité via des partenaires autorisés.</p><span class="state">Partenaires à contractualiser</span></article>
+<article class="card"><div class="glyph">◎</div><h3>Mobile Money & banques</h3><p>Connecteurs de paiement et de règlement sécurisés.</p><span class="state">Intégrations à valider</span></article>
+<article class="card"><div class="glyph">▤</div><h3>Espace commerçant</h3><p>Encaissements, suivi des règlements et outils de gestion professionnelle.</p><span class="state">Préparation</span></article>
+<article class="card"><div class="glyph">API</div><h3>FINANCE CONNECT</h3><p>Services d'intégration destinés aux entreprises et partenaires approuvés.</p><span class="state">Préparation</span></article></section>
+</main>
+<footer>© ADDIBA FINANCE. Les services financiers sont soumis aux autorisations applicables, aux contrôles de conformité et aux contrats des prestataires agréés.</footer>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
+const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
+function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
+function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
+async function refreshSession(){
+ const {data:{session}}=await supabase.auth.getSession();
+ $('authArea').style.display=session?'none':'block';$('accountArea').classList.toggle('show',!!session);
+ if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';}
+}
+$('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();setBusy('signupButton',true,'Créer mon compte');
+ const name=$('name').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
+ const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
+ setBusy('signupButton',false,'Créer mon compte');
+ if(error){message('signupMessage',friendly(error));return}
+ message('signupMessage',data.session?'Compte créé. Tu es connecté.':'Compte créé. Consulte ton e-mail pour confirmer ton adresse avant de te connecter.');
+ await refreshSession();
+});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();setBusy('loginButton',true,'Se connecter');
+ const {error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+ setBusy('loginButton',false,'Se connecter');
+ if(error){message('loginMessage',friendly(error));return}
+ message('loginMessage','Connexion réussie.');await refreshSession();
+});
+$('resetButton').addEventListener('click',async()=>{
+ const email=$('loginEmail').value.trim();if(!email){message('loginMessage','Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');return}
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ message('loginMessage',error?friendly(error):'Si un compte correspond à cette adresse, un e-mail de réinitialisation sera envoyé.');
+});
+$('logoutButton').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){message('loginMessage',friendly(error));return}await refreshSession()});
+supabase.auth.onAuthStateChange(()=>{refreshSession()});
+await refreshSession();
+</script>
+</body></html>
