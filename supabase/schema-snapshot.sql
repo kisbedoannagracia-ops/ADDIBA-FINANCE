@@ -1729,3 +1729,8 @@ grant SELECT on table payments.reconciliation_items to service_role;
 grant TRIGGER on table payments.reconciliation_items to service_role;
 grant TRUNCATE on table payments.reconciliation_items to service_role;
 grant UPDATE on table payments.reconciliation_items to service_role;
+
+-- SECURITY HARDENING APPLIED AFTER SNAPSHOT CAPTURE (2026-12-09)
+-- Keep the ledger guard callable by PostgreSQL trigger execution only.
+-- It is not a client-facing RPC.
+revoke all on function finance.guard_posting() from public, anon, authenticated;
