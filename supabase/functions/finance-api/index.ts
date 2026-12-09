@@ -378,8 +378,12 @@ Deno.serve(async (req: Request) => {
       if(recipientAddibaId){
         const {data:identity,error:ie}=await admin.schema("identity").from("addiba_ids").select("user_id,status").eq("addiba_id",recipientAddibaId).maybeSingle();
         if(ie) throw ie;if(!identity||identity.status!=="active"||identity.user_id===user.id) return reply(404,{error:"Identifiant ADDIBA introuvable ou non éligible."});
-        const {data:wallet,error:we}=await admin.schema("finance").from("wallets").select("id").eq("owner_user_id",identity.user_id).eq("wallet_kind","personal").eq("status","active").maybeSingle();
-        if(we) throw we;if(!wallet) return reply(409,{error:"Le bénéficiaire ne possède pas de portefeuille personnel actif."});recipientId=wallet.id;
+        const {data:accounts,error:ae}=await admin.schema("finance").from("ledger_accounts").select("wallet_id").eq("currency_code",currency).eq("account_kind","customer_liability").eq("status","active");
+        if(ae) throw ae;
+        const walletIds=[...new Set((accounts||[]).map((a:any)=>a.wallet_id))];
+        if(!walletIds.length) return reply(409,{error:"Aucun portefeuille du bénéficiaire n'est disponible dans cette devise."});
+        const {data:wallet,error:we}=await admin.schema("finance").from("wallets").select("id").eq("owner_user_id",identity.user_id).eq("wallet_kind","personal").eq("status","active").in("id",walletIds).limit(1).maybeSingle();
+        if(we) throw we;if(!wallet) return reply(409,{error:"Le bénéficiaire ne possède pas de portefeuille actif dans cette devise."});recipientId=wallet.id;
       }
       const amount = body.amount_minor;
       const idem = String(req.headers.get("Idempotency-Key") || body.idempotency_key || "");
