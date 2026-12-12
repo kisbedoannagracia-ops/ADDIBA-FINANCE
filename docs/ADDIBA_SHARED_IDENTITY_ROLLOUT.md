@@ -3,7 +3,7 @@
 ## Intended account model
 - ADDIBA Auth (project `anvbmvrsvulcikkewzrz`) is the only source of end-user email/password credentials.
 - The Finance app uses that same session for sign-up, sign-in, password reset, logout and TOTP MFA.
-- Finance keeps its own database UUIDs for existing foreign keys. A server-only row in `identity.external_auth_links` maps the verified ADDIBA UUID to a Finance-side shadow Auth user.
+- Finance keeps its own database UUIDs for existing foreign keys. A server-only row in `identity.external_auth_links` maps the verified ADDIBA UUID to a Finance Auth user. When the same email is independently confirmed in both projects and the Finance identity is not already linked, the existing Finance user is reused to preserve records and roles; otherwise a non-login shadow user is provisioned.
 - Shadow users use an `@identity.addiba.invalid` address, have no user-chosen password and must never be exposed as a login option.
 
 ## Security requirements
@@ -16,7 +16,7 @@
 - The Finance API must preserve AAL2 checks for sensitive administration. TOTP enrollment is now on the central ADDIBA account.
 
 ## Existing Finance administrator migration
-Do not automatically grant `identity.admin_members` to a newly created shadow user. The current Finance administrator account must be reviewed and explicitly linked to the correct confirmed ADDIBA account before founder/admin actions are enabled. This avoids granting privileges based on an unverified email or an assumed identity.
+Never copy administrator roles by email alone. The backend may reuse a legacy Finance Auth user only when its email is confirmed in Finance, the exact same email is confirmed in ADDIBA, and that Finance UUID is not already linked to another ADDIBA identity. This preserves that user's existing roles without transferring them to a different account. Central ADDIBA TOTP must still be enrolled and verified for AAL2.
 
 ## Deployment sequence
 1. Review and merge this backend PR and the public frontend PR together.
