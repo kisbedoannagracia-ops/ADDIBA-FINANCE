@@ -60,34 +60,60 @@ Deno.serve(async (req: Request) => {
   if (linkError) throw linkError;
 
   if (!link) {
-    // Create a non-login shadow identity. It has no user-chosen password and
-    // its synthetic .invalid address cannot receive mail or be used to sign in.
-    const syntheticEmail = externalUser.id + "@identity.addiba.invalid";
-    const { data: created, error: createError } = await admin.auth.admin.createUser({
-      email: syntheticEmail,
-      email_confirm: true,
-      user_metadata: {
-        display_name: String(externalUser.user_metadata?.display_name || "").slice(0, 120),
-        identity_provider: "ADDIBA",
-        external_user_id: externalUser.id
-      }
-    });
-    if (createError || !created.user) {
-      // A concurrent first request may already have provisioned this identity.
-      const retry = await links.select("finance_user_id")
+    // Preserve an existing Finance identity (and its existing records/roles)
+    // only when both projects independently confirm the exact same email.
+    const { data: existingUsers, error: listUsersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listUsersError) throw listUsersError;
+    const legacyMatches = (existingUsers.users || []).filter((candidate: any) =>
+      candidate.email?.toLowerCase() === externalUser.email!.toLowerCase() && !!candidate.email_confirmed_at
+    );
+
+    let financeUserId = "";
+    let createdShadowId = "";
+    if (legacyMatches.length === 1) {
+      const legacy = legacyMatches[0];
+      const claimed = await links.select("external_user_id")
         .eq("provider_project_id", providerProjectId)
-        .eq("external_user_id", externalUser.id).maybeSingle();
-      if (retry.error || !retry.data) throw createError || retry.error || new Error("Provisionnement Finance impossible.");
-      link = retry.data;
-    } else {
+        .eq("finance_user_id", legacy.id)
+        .maybeSingle();
+      if (claimed.error) throw claimed.error;
+      if (!claimed.data) financeUserId = legacy.id;
+    }
+
+    if (!financeUserId) {
+      // No safe legacy match: create a non-login shadow identity. It has no
+      // user-chosen password and its .invalid address cannot receive mail.
+      const syntheticEmail = externalUser.id + "@identity.addiba.invalid";
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email: syntheticEmail,
+        email_confirm: true,
+        user_metadata: {
+          display_name: String(externalUser.user_metadata?.display_name || "").slice(0, 120),
+          identity_provider: "ADDIBA",
+          external_user_id: externalUser.id
+        }
+      });
+      if (createError || !created.user) {
+        const retry = await links.select("finance_user_id")
+          .eq("provider_project_id", providerProjectId)
+          .eq("external_user_id", externalUser.id).maybeSingle();
+        if (retry.error || !retry.data) throw createError || retry.error || new Error("Provisionnement Finance impossible.");
+        link = retry.data;
+      } else {
+        financeUserId = created.user.id;
+        createdShadowId = created.user.id;
+      }
+    }
+
+    if (!link) {
       const inserted = await links.insert({
         provider_project_id: providerProjectId,
         external_user_id: externalUser.id,
-        finance_user_id: created.user.id,
+        finance_user_id: financeUserId,
         external_email: externalUser.email
       }).select("finance_user_id").single();
       if (inserted.error) {
-        await admin.auth.admin.deleteUser(created.user.id);
+        if (createdShadowId) await admin.auth.admin.deleteUser(createdShadowId);
         const retry = await links.select("finance_user_id")
           .eq("provider_project_id", providerProjectId)
           .eq("external_user_id", externalUser.id).maybeSingle();
