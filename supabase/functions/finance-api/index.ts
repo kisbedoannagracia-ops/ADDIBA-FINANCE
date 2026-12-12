@@ -49,6 +49,7 @@ Deno.serve(async (req: Request) => {
     return reply(403, { error: "Confirme d’abord ton adresse e-mail dans ADDIBA pour accéder à ADDIBA FINANCE." });
   }
 
+  try {
   const providerProjectId = "anvbmvrsvulcikkewzrz";
   const links = admin.schema("identity").from("external_auth_links");
   let { data: link, error: linkError } = await links
@@ -106,7 +107,6 @@ Deno.serve(async (req: Request) => {
 
   const user = { ...externalUser, id: link.finance_user_id };
 
-  try {
     const body = req.method === "POST" ? await req.json() : {};
     const action = req.method === "GET" ? (new URL(req.url).searchParams.get("action") || "me") : body.action;
 
