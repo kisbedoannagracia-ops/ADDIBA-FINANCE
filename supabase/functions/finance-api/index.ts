@@ -36,9 +36,75 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey) return reply(500, { error: "Configuration serveur incomplète." });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: authData, error: authError } = await admin.auth.getUser(token);
-  if (authError || !authData.user) return reply(401, { error: "Session invalide ou expirée." });
-  const user = authData.user;
+
+  // ADDIBA principal is the sole credential authority. Never accept a Finance
+  // project access token or trust an email supplied in the request body.
+  const mainAuth = createClient("https://anvbmvrsvulcikkewzrz.supabase.co", "sb_publishable_jMVDUGXVl_9m5F0wHTyTmw_oQxNRq9-", {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+  const { data: authData, error: authError } = await mainAuth.auth.getUser(token);
+  if (authError || !authData.user) return reply(401, { error: "Session ADDIBA invalide ou expirée." });
+  const externalUser = authData.user;
+  if (!externalUser.email || !externalUser.email_confirmed_at) {
+    return reply(403, { error: "Confirme d’abord ton adresse e-mail dans ADDIBA pour accéder à ADDIBA FINANCE." });
+  }
+
+  const providerProjectId = "anvbmvrsvulcikkewzrz";
+  const links = admin.schema("identity").from("external_auth_links");
+  let { data: link, error: linkError } = await links
+    .select("finance_user_id")
+    .eq("provider_project_id", providerProjectId)
+    .eq("external_user_id", externalUser.id)
+    .maybeSingle();
+  if (linkError) throw linkError;
+
+  if (!link) {
+    // Create a non-login shadow identity. It has no user-chosen password and
+    // its synthetic .invalid address cannot receive mail or be used to sign in.
+    const syntheticEmail = externalUser.id + "@identity.addiba.invalid";
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: syntheticEmail,
+      email_confirm: true,
+      user_metadata: {
+        display_name: String(externalUser.user_metadata?.display_name || "").slice(0, 120),
+        identity_provider: "ADDIBA",
+        external_user_id: externalUser.id
+      }
+    });
+    if (createError || !created.user) {
+      // A concurrent first request may already have provisioned this identity.
+      const retry = await links.select("finance_user_id")
+        .eq("provider_project_id", providerProjectId)
+        .eq("external_user_id", externalUser.id).maybeSingle();
+      if (retry.error || !retry.data) throw createError || retry.error || new Error("Provisionnement Finance impossible.");
+      link = retry.data;
+    } else {
+      const inserted = await links.insert({
+        provider_project_id: providerProjectId,
+        external_user_id: externalUser.id,
+        finance_user_id: created.user.id,
+        external_email: externalUser.email
+      }).select("finance_user_id").single();
+      if (inserted.error) {
+        await admin.auth.admin.deleteUser(created.user.id);
+        const retry = await links.select("finance_user_id")
+          .eq("provider_project_id", providerProjectId)
+          .eq("external_user_id", externalUser.id).maybeSingle();
+        if (retry.error || !retry.data) throw inserted.error;
+        link = retry.data;
+      } else {
+        link = inserted.data;
+      }
+    }
+  } else {
+    const { error: updateEmailError } = await links.update({
+      external_email: externalUser.email,
+      updated_at: new Date().toISOString()
+    }).eq("provider_project_id", providerProjectId).eq("external_user_id", externalUser.id);
+    if (updateEmailError) throw updateEmailError;
+  }
+
+  const user = { ...externalUser, id: link.finance_user_id };
 
   try {
     const body = req.method === "POST" ? await req.json() : {};
