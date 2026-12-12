@@ -1,0 +1,4 @@
+# Edge Function gateway JWT verification is disabled only for finance-api because
+# the handler validates every bearer token against the central ADDIBA Auth project.
+[functions.finance-api]
+verify_jwt = false
