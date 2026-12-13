@@ -63,7 +63,24 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 </main>
 <footer>© ADDIBA FINANCE. Les services financiers sont soumis aux autorisations applicables, aux contrôles de conformité et aux contrats des prestataires agréés.</footer>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0';
+let createClient;
+try {
+  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/+esm'));
+} catch (primaryImportError) {
+  try {
+    ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.50.0'));
+  } catch (fallbackImportError) {
+    const authArea = document.getElementById('authArea');
+    if (authArea) {
+      const warning = document.createElement('p');
+      warning.setAttribute('role', 'alert');
+      warning.textContent = "Le module de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis recharge la page.";
+      warning.style.cssText = 'margin:16px 0;padding:12px;border-radius:10px;background:#fff1f0;color:#8a241c';
+      authArea.prepend(warning);
+    }
+    throw fallbackImportError;
+  }
+}
 const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
