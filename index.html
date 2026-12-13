@@ -245,6 +245,7 @@ $('signupForm').addEventListener('submit',async e=>{
 });
 let pendingMfaChallengeId='';
 let pendingMfaFactorId='';
+$('loginForm').dataset.authModuleReady='true';
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('loginButton',true,'Se connecter');
  const {error}=await supabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
@@ -416,5 +417,47 @@ $('walletRequestButton').addEventListener('click',async()=>{
 });
 supabase.auth.onAuthStateChange((_event,session)=>{renderSession(session)});
 await refreshSession();
+</script>
+
+<script>
+window.addEventListener("load", function () {
+  const form = document.getElementById("loginForm");
+  if (!form || form.dataset.authModuleReady === "true" || form.dataset.restFallbackReady === "true") return;
+  form.dataset.restFallbackReady = "true";
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("loginMessage");
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (button) { button.disabled = true; button.textContent = "Connexion…"; }
+    if (message) { message.textContent = "Connexion sécurisée en cours…"; message.classList.add("show"); }
+    try {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const response = await fetch("https://rmowhbhemspyrgyonwag.supabase.co/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": "sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9" },
+        body: JSON.stringify({ email, password })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.msg || result.message || "Identifiants incorrects ou connexion indisponible.");
+      localStorage.setItem("sb-rmowhbhemspyrgyonwag-auth-token", JSON.stringify({
+        access_token: result.access_token, token_type: result.token_type || "bearer",
+        expires_in: result.expires_in, expires_at: Math.floor(Date.now()/1000) + (result.expires_in || 3600),
+        refresh_token: result.refresh_token, user: result.user
+      }));
+      document.getElementById("authArea").style.display = "none";
+      document.getElementById("accountArea").classList.add("show");
+      document.getElementById("accountEmail").textContent = result.user.email || email;
+      document.getElementById("identityStatus").textContent = "Connexion réussie. Votre session sécurisée est enregistrée.";
+      document.getElementById("addibaCode").textContent = "Identifiant : votre compte est authentifié.";
+      if (message) { message.textContent = "Connexion réussie. Votre compte est maintenant connecté."; message.classList.add("show"); }
+    } catch (error) {
+      if (message) { message.textContent = error.message || "La connexion n'a pas abouti. Vérifiez votre réseau."; message.classList.add("show"); }
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Se connecter"; }
+    }
+  });
+  if (message) { message.textContent = "Mode de secours activé pour rétablir la connexion."; message.classList.add("show"); }
+});
 </script>
 </body></html>
