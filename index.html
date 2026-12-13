@@ -70,15 +70,28 @@ try {
   try {
     ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.50.0'));
   } catch (fallbackImportError) {
-    const authArea = document.getElementById('authArea');
-    if (authArea) {
-      const warning = document.createElement('p');
-      warning.setAttribute('role', 'alert');
-      warning.textContent = "Le module de connexion n’a pas pu être chargé. Vérifie ta connexion Internet puis recharge la page.";
-      warning.style.cssText = 'margin:16px 0;padding:12px;border-radius:10px;background:#fff1f0;color:#8a241c';
-      authArea.prepend(warning);
+    // Dernier recours : build UMD classique, sans import de module ES.
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Le chargement du client Supabase a échoué sur les trois CDN.'));
+        document.head.appendChild(script);
+      });
+      if (!window.supabase?.createClient) throw new Error('Le client Supabase UMD est indisponible.');
+      createClient = window.supabase.createClient;
+    } catch (lastImportError) {
+      const authArea = document.getElementById('authArea');
+      if (authArea) {
+        const warning = document.createElement('p');
+        warning.setAttribute('role', 'alert');
+        warning.textContent = "Le module de connexion est inaccessible depuis le navigateur. Essaie avec une autre connexion Internet ou réessaie plus tard.";
+        warning.style.cssText = 'margin:16px 0;padding:12px;border-radius:10px;background:#fff1f0;color:#8a241c';
+        authArea.prepend(warning);
+      }
+      throw lastImportError;
     }
-    throw fallbackImportError;
   }
 }
 const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
