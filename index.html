@@ -390,6 +390,32 @@ await refreshSession();
 </script>
 
 <script>
+async function fallbackLoadFinanceDashboard(accessToken) {
+  const endpoint = "https://rmowhbhemspyrgyonwag.supabase.co/functions/v1/finance-api";
+  const apiKey = "sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9";
+  async function call(action) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": apiKey, "Authorization": "Bearer " + accessToken },
+      body: JSON.stringify({ action })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.error) throw new Error(payload.error || "Erreur serveur (" + response.status + ").");
+    return payload;
+  }
+  const targets = [
+    ["walletList", "wallets", data => (data.wallets || []).length ? data.wallets.map(w => "Portefeuille · " + w.status).join("\n") : "Aucun portefeuille ouvert."],
+    ["transferHistory", "transfer_history", data => (data.requests || []).length ? data.requests.map(x => (x.reference || "Demande") + " · " + x.status).join("\n") : "Aucune demande de transfert."],
+    ["verificationList", "verification_status", data => { const items = [...(data.verification_cases || []).map(x => "Vérification " + x.case_type + " · " + x.status), ...(data.businesses || []).map(x => "Entreprise " + x.legal_name + " · " + x.verification_status)]; return items.length ? items.join("\n") : "Aucune demande de vérification enregistrée."; }]
+  ];
+  await Promise.all(targets.map(async ([id, action, format]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = "Chargement…";
+    try { el.textContent = format(await call(action)); }
+    catch (error) { el.textContent = "Chargement impossible : " + (error.message || "Erreur réseau."); }
+  }));
+}
 window.addEventListener("load", function () {
   const form = document.getElementById("loginForm");
   if (!form || form.dataset.authModuleReady === "true" || form.dataset.restFallbackReady === "true") return;
@@ -421,6 +447,7 @@ window.addEventListener("load", function () {
       document.getElementById("identityStatus").textContent = "Connexion réussie. Votre session sécurisée est enregistrée.";
       document.getElementById("addibaCode").textContent = "Identifiant : votre compte est authentifié.";
       if (message) { message.textContent = "Connexion réussie. Votre compte est maintenant connecté."; message.classList.add("show"); }
+      await fallbackLoadFinanceDashboard(result.access_token);
     } catch (error) {
       if (message) { message.textContent = error.message || "La connexion n'a pas abouti. Vérifiez votre réseau."; message.classList.add("show"); }
     } finally {
