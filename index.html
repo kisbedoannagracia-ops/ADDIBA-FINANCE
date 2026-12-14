@@ -232,7 +232,9 @@ async function loadFinanceAccount(){
   $('walletRequestButton').disabled=activeCurrencies.length===0;
   $('walletRequestButton').textContent=activeCurrencies.length?'Demander l’ouverture du portefeuille':'Ouverture temporairement indisponible';
   $('merchantWalletButton').disabled=!$('merchantBusiness').value||activeCurrencies.length===0;
- async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
+ }
+}
+async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('signupButton',true,'Créer mon compte');
  const name=$('name').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
