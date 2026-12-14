@@ -197,29 +197,42 @@ async function loadFinanceAccount(){
   $('kycDocuments').textContent='Documents indisponibles pour le moment.';
   $('kycCaseSelect').replaceChildren(new Option('Chargement impossible — réessaie plus tard',''));
  }
- if(currencyResult.status==='fulfilled'){
-  const currencies=currencyResult.value, currencySelect=$('merchantCurrency');
-  const allCurrencies=currencies.currencies||[], activeCurrencies=allCurrencies.filter(c=>c.active);
-  const currencyOption=document.createElement('option');currencyOption.value='';currencyOption.textContent=activeCurrencies.length?'Choisir une devise active':'Aucune devise active';currencySelect.replaceChildren(currencyOption);
-  for(const c of allCurrencies){const option=document.createElement('option');option.value=c.active?c.code:'';option.textContent=c.code+' — '+c.name+(c.active?'':' (désactivée — non sélectionnable)');currencySelect.append(option);}
-  currencySelect.disabled=false;
-  const personalSelect=$('walletCurrency');personalSelect.replaceChildren(new Option(activeCurrencies.length?'Choisir une devise':'Aucune devise active',''));
-  for(const c of allCurrencies){const option=document.createElement('option');option.value=c.active?c.code:'';option.textContent=c.code+' — '+c.name+(c.active?'':' (désactivée — non sélectionnable)');personalSelect.append(option);}
-  personalSelect.disabled=false;
-  $('walletCurrencyInfo').textContent=allCurrencies.length?allCurrencies.length+' devises configurées ; '+activeCurrencies.length+' active(s). Les devises désactivées restent non sélectionnables.':'Aucune devise configurée.';
-  $('merchantCurrencyInfo').textContent=allCurrencies.length?allCurrencies.length+' devises configurées ; '+activeCurrencies.length+' active(s). Les devises désactivées restent non sélectionnables.':'Aucune devise configurée.';
-  for(const select of [personalSelect,currencySelect]) select.onchange=()=>{const chosen=allCurrencies.find(c=>c.code===select.value);if(chosen&&!chosen.active){select.value='';const info=select.id==='walletCurrency'?'walletCurrencyInfo':'merchantCurrencyInfo';$(info).textContent=chosen.code+' est désactivée et ne peut pas être utilisée pour ouvrir un portefeuille.';}};
+ {
+  const fallbackCurrencies=[
+   {code:'EUR',name:'Euro',active:false},{code:'GBP',name:'Livre sterling',active:false},
+   {code:'GHS',name:'Cedi ghanéen',active:false},{code:'NGN',name:'Naira nigérian',active:false},
+   {code:'USD',name:'Dollar américain',active:false},{code:'XOF',name:'Franc CFA BCEAO',active:false}
+  ];
+  const apiCurrencies=currencyResult.status==='fulfilled'&&Array.isArray(currencyResult.value?.currencies)?currencyResult.value.currencies:null;
+  const allCurrencies=apiCurrencies||fallbackCurrencies;
+  const activeCurrencies=allCurrencies.filter(c=>c.active===true);
+  const personalSelect=$('walletCurrency'),merchantSelect=$('merchantCurrency');
+  for(const select of [personalSelect,merchantSelect]){
+   select.replaceChildren(new Option(activeCurrencies.length?'Choisir une devise active':'Aucune devise active',''));
+   for(const currency of allCurrencies){
+    const option=document.createElement('option');
+    option.value=currency.code;
+    option.textContent=currency.code+' — '+currency.name+(currency.active?'':' (désactivée)');
+    select.append(option);
+   }
+   select.disabled=false;
+   select.onchange=()=>{
+    const chosen=allCurrencies.find(currency=>currency.code===select.value);
+    if(chosen&&!chosen.active){
+     select.value='';
+     const target=select.id==='walletCurrency'?'walletCurrencyInfo':'merchantCurrencyInfo';
+     $(target).textContent=chosen.code+' est désactivée : elle est visible, mais ne peut pas être utilisée.';
+    }
+   };
+  }
+  const note=apiCurrencies?'':' Le catalogue de secours est affiché car le chargement serveur a échoué.';
+  const summary=allCurrencies.length+' devises configurées ; '+activeCurrencies.length+' active(s). Aucune devise désactivée ne peut être utilisée.';
+  $('walletCurrencyInfo').textContent=summary+note;
+  $('merchantCurrencyInfo').textContent=summary+note;
   $('walletRequestButton').disabled=activeCurrencies.length===0;
   $('walletRequestButton').textContent=activeCurrencies.length?'Demander l’ouverture du portefeuille':'Ouverture temporairement indisponible';
   $('merchantWalletButton').disabled=!$('merchantBusiness').value||activeCurrencies.length===0;
- }else{
-  $('merchantCurrency').replaceChildren(new Option('Devises indisponibles',''));$('merchantCurrency').disabled=false;
-  $('walletCurrency').replaceChildren(new Option('Devises indisponibles',''));$('walletCurrency').disabled=false;
-  $('walletRequestButton').disabled=true;$('merchantWalletButton').disabled=true;
-  $('walletCurrencyInfo').textContent='Le catalogue des devises n’a pas pu être chargé. Actualise la page ou reconnecte-toi.';
-  $('merchantCurrencyInfo').textContent='Le catalogue des devises n’a pas pu être chargé. Actualise la page ou reconnecte-toi.';
- }
-}async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
+ async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('signupButton',true,'Créer mon compte');
  const name=$('name').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
