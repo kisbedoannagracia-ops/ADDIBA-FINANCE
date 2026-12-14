@@ -99,6 +99,11 @@ const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
+function updateMerchantWalletAvailability(){
+ $('merchantWalletButton').disabled=!$('merchantBusiness').value||!$('merchantCurrency').value;
+}
+$('merchantBusiness').addEventListener('change',updateMerchantWalletAvailability);
+$('merchantCurrency').addEventListener('change',updateMerchantWalletAvailability);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
 function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
