@@ -154,7 +154,8 @@ async function loadFinanceAccount(){
   select.replaceChildren(new Option('Aucune devise active',''));
   for(const currency of initialCurrencyCatalog){
    const option=new Option(currency.code+' — '+currency.name+' (désactivée)','');
-   option.disabled=true;
+   // Garder les devises désactivées visibles dans les sélecteurs mobiles.
+   option.disabled=false;
    select.add(option);
   }
   select.disabled=false;
@@ -232,7 +233,8 @@ async function loadFinanceAccount(){
    select.replaceChildren(new Option(activeCurrencies.length?'Choisir une devise active':'Aucune devise active',''));
    for(const currency of allCurrencies){
     const option=new Option(currency.code+' — '+currency.name+(currency.active?'':' (désactivée)'),currency.active?currency.code:'');
-    option.disabled=!currency.active;
+    // Une devise inactive reste visible, mais sa valeur reste vide et le bouton demeure bloqué.
+    option.disabled=false;
     select.add(option);
    }
    select.disabled=false;
