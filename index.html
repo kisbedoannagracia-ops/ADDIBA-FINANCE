@@ -143,6 +143,27 @@ async function api(action,body={}){
  })());
 }
 async function loadFinanceAccount(){
+ const initialCurrencyCatalog=[
+  {code:'EUR',name:'Euro',active:false},{code:'GBP',name:'Livre sterling',active:false},
+  {code:'GHS',name:'Cedi ghanéen',active:false},{code:'NGN',name:'Naira nigérian',active:false},
+  {code:'USD',name:'Dollar américain',active:false},{code:'XOF',name:'Franc CFA BCEAO',active:false}
+ ];
+ // Afficher immédiatement le catalogue : ne pas attendre les autres appels serveur du tableau de bord.
+ for(const selectId of ['walletCurrency','merchantCurrency']){
+  const select=$(selectId); if(!select) continue;
+  select.replaceChildren(new Option('Aucune devise active',''));
+  for(const currency of initialCurrencyCatalog){
+   const option=new Option(currency.code+' — '+currency.name+' (désactivée)','');
+   option.disabled=true;
+   select.add(option);
+  }
+  select.disabled=false;
+ }
+ $('walletCurrencyInfo').textContent='6 devises configurées ; aucune n’est actuellement activée. Tu peux consulter la liste, mais aucune devise ne peut être choisie.';
+ $('merchantCurrencyInfo').textContent='6 devises configurées ; aucune n’est actuellement activée. Tu peux consulter la liste, mais aucune devise ne peut être choisie.';
+ $('walletRequestButton').disabled=true;
+ $('walletRequestButton').textContent='Ouverture temporairement indisponible';
+ $('merchantWalletButton').disabled=true;
  const sequence=++dashboardLoadSequence;
  const current=()=>sequence===dashboardLoadSequence&&!!activeDashboardUserId;
  const results=await Promise.allSettled([api('me'),api('wallets'),api('transfer_history'),api('verification_status'),api('currency_catalog')]);
@@ -210,20 +231,12 @@ async function loadFinanceAccount(){
   for(const select of [personalSelect,merchantSelect]){
    select.replaceChildren(new Option(activeCurrencies.length?'Choisir une devise active':'Aucune devise active',''));
    for(const currency of allCurrencies){
-    const option=document.createElement('option');
-    option.value=currency.code;
-    option.textContent=currency.code+' — '+currency.name+(currency.active?'':' (désactivée)');
-    select.append(option);
+    const option=new Option(currency.code+' — '+currency.name+(currency.active?'':' (désactivée)'),currency.active?currency.code:'');
+    option.disabled=!currency.active;
+    select.add(option);
    }
    select.disabled=false;
-   select.onchange=()=>{
-    const chosen=allCurrencies.find(currency=>currency.code===select.value);
-    if(chosen&&!chosen.active){
-     select.value='';
-     const target=select.id==='walletCurrency'?'walletCurrencyInfo':'merchantCurrencyInfo';
-     $(target).textContent=chosen.code+' est désactivée : elle est visible, mais ne peut pas être utilisée.';
-    }
-   };
+   select.onchange=()=>{ if(!activeCurrencies.some(currency=>currency.code===select.value)) select.value=''; };
   }
   const note=apiCurrencies?'':' Le catalogue de secours est affiché car le chargement serveur a échoué.';
   const summary=allCurrencies.length+' devises configurées ; '+activeCurrencies.length+' active(s). Aucune devise désactivée ne peut être utilisée.';
