@@ -99,11 +99,6 @@ const SUPABASE_URL='https://rmowhbhemspyrgyonwag.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Ur64Wtjs016A3kch1poGjg_LUFJ-sV9';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-function updateMerchantWalletAvailability(){
- $('merchantWalletButton').disabled=!$('merchantBusiness').value||!$('merchantCurrency').value;
-}
-$('merchantBusiness').addEventListener('change',updateMerchantWalletAvailability);
-$('merchantCurrency').addEventListener('change',updateMerchantWalletAvailability);
 function message(id,text){const el=$(id);el.textContent=text;el.classList.add('show')}
 function friendly(error){const m=error?.message||'Une erreur est survenue.';return m.includes('Invalid login credentials')?'Identifiants incorrects. Vérifie ton e-mail et ton mot de passe.':m.includes('User already registered')?'Cette adresse e-mail possède déjà un compte. Essaie de te connecter.':m}
 function setBusy(id,busy,label){const b=$(id);b.disabled=busy;b.textContent=busy?'Veuillez patienter…':label}
@@ -117,98 +112,76 @@ async function refreshMfaStatus(){
   else message('mfaMessage','Aucune MFA TOTP vérifiée. Configure-la ci-dessous avant toute action administrative sensible.');
  }catch(e){message('mfaMessage','Vérification MFA indisponible : '+friendly(e));}
 }
-let activeDashboardUserId='';
-let dashboardLoadSequence=0;
 function renderSession(session){
  $('authArea').style.display=session?'none':'block';$('accountArea').classList.toggle('show',!!session);
- if(!session){activeDashboardUserId='';dashboardLoadSequence++;return;}
- $('accountEmail').textContent=session.user.email||'Compte connecté';
- $('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';
- const userId=session.user.id;
- if(activeDashboardUserId!==userId){
-  activeDashboardUserId=userId;
-  Promise.resolve().then(()=>{if(activeDashboardUserId===userId){refreshMfaStatus();loadFinanceAccount();}});
- }
-}
-function withTimeout(promise,ms=15000){
- return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>reject(new Error('Le serveur met trop de temps à répondre. Vérifie ta connexion puis réessaie.')),ms);
-  promise.then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
- });
+ if(session){$('accountEmail').textContent=session.user.email||'Compte connecté';$('identityStatus').textContent='Compte authentifié. Les vérifications d'identité et d'éligibilité seront demandées avant toute activation de service.';refreshMfaStatus();loadFinanceAccount();}
 }
 async function api(action,body={}){
- return withTimeout((async()=>{
-  const {data:{session},error:sessionError}=await supabase.auth.getSession();
-  if(sessionError) throw sessionError;
-  if(!session) throw new Error('Session expirée. Reconnecte-toi.');
-  const {data,error}=await supabase.functions.invoke('finance-api',{body:{action,...body}});
-  if(error) throw error;
-  if(data?.error) throw new Error(data.error);
-  return data;
- })());
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session) throw new Error('Session expirée. Reconnecte-toi.');
+ const {data,error}=await supabase.functions.invoke('finance-api',{body:{action,...body}});
+ if(error) throw error;
+ if(data?.error) throw new Error(data.error);
+ return data;
 }
 async function loadFinanceAccount(){
- const sequence=++dashboardLoadSequence;
- const current=()=>sequence===dashboardLoadSequence&&!!activeDashboardUserId;
- const results=await Promise.allSettled([api('me'),api('wallets'),api('transfer_history'),api('verification_status'),api('currencies')]);
- if(!current()) return;
- const [meResult,walletResult,historyResult,verificationResult,currencyResult]=results;
- if(meResult.status==='fulfilled') $('addibaCode').textContent='Identifiant : '+(meResult.value.identity?.addiba_id||'En cours de création');
- else {$('addibaCode').textContent='Identifiant temporairement indisponible.';$('identityStatus').textContent='Compte connecté. Les informations du profil ne sont pas disponibles pour le moment.';}
- const walletList=$('walletList');walletList.replaceChildren();
- if(walletResult.status==='fulfilled'){
-  const result=walletResult.value;
-  if(!result.wallets?.length) walletList.textContent='Aucun portefeuille ouvert.';
+ try{
+  const data=await api('me');
+  $('addibaCode').textContent='Identifiant : '+(data.identity?.addiba_id||'En cours de création');
+  const result=await api('wallets');
+  const walletList=$('walletList');walletList.replaceChildren();
+  if(!result.wallets?.length){walletList.textContent='Aucun portefeuille ouvert.';}
   for(const w of (result.wallets||[])){
    const card=document.createElement('div');card.className='profile-box';
    const title=document.createElement('strong');title.textContent=w.wallet_kind==='personal'?'Portefeuille personnel':'Portefeuille';
    const status=document.createElement('p');status.className='small';status.textContent='Statut : '+w.status;
    const bs=(result.balances||[]).filter(b=>b.wallet_id===w.id);
-   const balance=document.createElement('p');balance.className='small';balance.textContent=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
+   const balance=document.createElement('p');balance.className='small';
+   balance.textContent=bs.length?bs.map(b=>b.currency_code+' : '+b.balance_minor).join(' · '):'Aucun solde disponible';
    card.append(title,status,balance);walletList.append(card);
   }
- }else walletList.textContent='Portefeuilles indisponibles : '+friendly(walletResult.reason);
- const historyBox=$('transferHistory');historyBox.replaceChildren();
- if(historyResult.status==='fulfilled'){
-  const history=historyResult.value;
-  if(!history.requests?.length) historyBox.textContent='Aucune demande de transfert.';
+  const history=await api('transfer_history');
+  const historyBox=$('transferHistory');historyBox.replaceChildren();
+  if(!history.requests?.length){historyBox.textContent='Aucune demande de transfert.';}
   for(const item of (history.requests||[])){
    const row=document.createElement('div');row.className='profile-box';
    const ref=document.createElement('strong');ref.textContent=item.reference;
-   const details=document.createElement('p');details.className='small';details.textContent=(Number(item.amount_minor).toLocaleString('fr-FR')+' '+item.currency_code+' · '+item.status+' · '+new Date(item.created_at).toLocaleString('fr-FR'));
+   const details=document.createElement('p');details.className='small';
+   details.textContent=(Number(item.amount_minor).toLocaleString('fr-FR')+' '+item.currency_code+' · '+item.status+' · '+new Date(item.created_at).toLocaleString('fr-FR'));
    row.append(ref,details);historyBox.append(row);
   }
- }else historyBox.textContent='Historique indisponible : '+friendly(historyResult.reason);
- if(verificationResult.status==='fulfilled'){
-  const verification=verificationResult.value, businessSelect=$('merchantBusiness');businessSelect.replaceChildren();
+  const verification=await api('verification_status');
+  const businessSelect=$('merchantBusiness');businessSelect.replaceChildren();
   const eligibleBusinesses=(verification.businesses||[]).filter(b=>b.verification_status==='verified');
-  const businessOption=document.createElement('option');businessOption.value='';businessOption.textContent=eligibleBusinesses.length?'Choisir une entreprise':'Aucune entreprise éligible';businessSelect.append(businessOption);
+  const businessOption=document.createElement('option');businessOption.value='';businessOption.textContent=eligibleBusinesses.length?'Choisir une entreprise':'Aucune entreprise vérifiée';businessSelect.append(businessOption);
   for(const b of eligibleBusinesses){const option=document.createElement('option');option.value=b.id;option.textContent=b.legal_name;businessSelect.append(option);}
-  businessSelect.disabled=!eligibleBusinesses.length;
+  const currencies=await api('currencies');
+  const currencySelect=$('merchantCurrency');currencySelect.replaceChildren();
+  const currencyOption=document.createElement('option');currencyOption.value='';currencyOption.textContent=currencies.currencies?.length?'Choisir une devise':'Aucune devise active';currencySelect.append(currencyOption);
+  for(const c of (currencies.currencies||[])){const option=document.createElement('option');option.value=c.code;option.textContent=c.code+' — '+c.name;currencySelect.append(option);}
+  businessSelect.disabled=!eligibleBusinesses.length;currencySelect.disabled=!(currencies.currencies||[]).length;
+  $('merchantWalletButton').disabled=!eligibleBusinesses.length||!(currencies.currencies||[]).length;
   const caseSelect=$('kycCaseSelect');caseSelect.replaceChildren();
   const openCases=(verification.verification_cases||[]).filter(v=>['pending','in_review'].includes(v.status));
   const caseOpt=document.createElement('option');caseOpt.value='';caseOpt.textContent=openCases.length?'Choisir un dossier':'Aucun dossier en attente';caseSelect.append(caseOpt);
   for(const c of openCases){const opt=document.createElement('option');opt.value=c.id;opt.textContent=(c.case_type==='kyc'?'Personnel':'Entreprise')+' · '+c.status+' · '+new Date(c.created_at).toLocaleDateString('fr-FR');caseSelect.append(opt);}
   const vbox=$('verificationList');vbox.replaceChildren();
   const entries=[...(verification.verification_cases||[]).map(v=>({kind:v.case_type==='kyc'?'Vérification personnelle':'Vérification entreprise',status:v.status,created_at:v.created_at})),...(verification.businesses||[]).map(b=>({kind:'Entreprise : '+b.legal_name,status:b.verification_status,created_at:b.created_at}))];
-  if(!entries.length) vbox.textContent='Aucune demande de vérification enregistrée.';
-  for(const v of entries){const row=document.createElement('div');row.className='profile-box';const title=document.createElement('strong');title.textContent=v.kind;const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+v.status+' · '+new Date(v.created_at).toLocaleDateString('fr-FR');row.append(title,detail);vbox.append(row);}
+  if(!entries.length){vbox.textContent='Aucune demande de vérification enregistrée.';}
+  for(const v of entries){
+   const row=document.createElement('div');row.className='profile-box';
+   const title=document.createElement('strong');title.textContent=v.kind;
+   const detail=document.createElement('p');detail.className='small';detail.textContent='Statut : '+v.status+' · '+new Date(v.created_at).toLocaleDateString('fr-FR');
+   row.append(title,detail);vbox.append(row);
+  }
   const docsBox=$('kycDocuments');docsBox.replaceChildren();
-  if(!(verification.documents||[]).length) docsBox.textContent='Aucun document envoyé.';
-  for(const doc of verification.documents||[]){const p=document.createElement('p');p.className='small';p.textContent=doc.document_type+' · '+doc.status+' · '+new Date(doc.created_at).toLocaleDateString('fr-FR');docsBox.append(p);}
- }else{
-  $('verificationList').textContent='Vérifications indisponibles : '+friendly(verificationResult.reason);
-  $('kycDocuments').textContent='Documents indisponibles pour le moment.';
-  $('kycCaseSelect').replaceChildren(new Option('Chargement impossible — réessaie plus tard',''));
- }
- if(currencyResult.status==='fulfilled'){
-  const currencies=currencyResult.value, currencySelect=$('merchantCurrency');currencySelect.replaceChildren();
-  const currencyOption=document.createElement('option');currencyOption.value='';currencyOption.textContent=currencies.currencies?.length?'Choisir une devise':'Aucune devise active';currencySelect.append(currencyOption);
-  for(const c of (currencies.currencies||[])){const option=document.createElement('option');option.value=c.code;option.textContent=c.code+' — '+c.name;currencySelect.append(option);}
-  currencySelect.disabled=!(currencies.currencies||[]).length;
-  $('merchantWalletButton').disabled=!$('merchantBusiness').value||!(currencies.currencies||[]).length;
- }else{$('merchantCurrency').replaceChildren(new Option('Devises indisponibles',''));$('merchantCurrency').disabled=true;$('merchantWalletButton').disabled=true;}
-}async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
+  if(!(verification.documents||[]).length){docsBox.textContent='Aucun document envoyé.';}
+  for(const doc of verification.documents||[]){
+   const p=document.createElement('p');p.className='small';p.textContent=doc.document_type+' · '+doc.status+' · '+new Date(doc.created_at).toLocaleDateString('fr-FR');docsBox.append(p);
+  }
+ }catch(e){$('walletList').textContent=friendly(e);$('transferHistory').textContent='Historique indisponible.';$('addibaCode').textContent='Identifiant non disponible pour le moment.'}
+}
+async function refreshSession(){const {data:{session}}=await supabase.auth.getSession();renderSession(session)}
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();setBusy('signupButton',true,'Créer mon compte');
  const name=$('name').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value;
@@ -390,7 +363,7 @@ $('walletRequestButton').addEventListener('click',async()=>{
  }catch(e){message('walletMessage',friendly(e))}
  setBusy('walletRequestButton',false,'Soumettre ma demande');
 });
-supabase.auth.onAuthStateChange((_event,session)=>{Promise.resolve().then(()=>renderSession(session));});
+supabase.auth.onAuthStateChange((_event,session)=>{renderSession(session)});
 await refreshSession();
 </script>
 
