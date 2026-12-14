@@ -42,7 +42,7 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="panel"><h2>Demander un portefeuille</h2><label for="walletCurrency">Devise souhaitée</label><select id="walletCurrency"><option value="">Aucune devise active — consultation uniquement</option><option value="">EUR — Euro (désactivée)</option><option value="">GBP — Livre sterling (désactivée)</option><option value="">GHS — Cedi ghanéen (désactivée)</option><option value="">NGN — Naira nigérian (désactivée)</option><option value="">USD — Dollar américain (désactivée)</option><option value="">XOF — Franc CFA BCEAO (désactivée)</option></select><p class="small" id="walletCurrencyInfo">Les devises configurées seront affichées ici. Une devise désactivée ne peut pas être sélectionnée.</p><button id="walletRequestButton" type="button" disabled>Ouverture temporairement indisponible</button><div id="walletMessage" class="message" role="status"></div></div>
 <div class="panel"><h2>Mes portefeuilles</h2><div id="walletList" class="small">Chargement…</div></div>
 <div class="panel"><h2>Historique des demandes de transfert</h2><div id="transferHistory" class="small">Chargement…</div></div>
-<div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents sont stockés dans un espace privé. Formats PDF, JPEG ou PNG, 8 Mo maximum par fichier.</p><button id="kycButton" type="button">Demander la vérification personnelle</button><label for="kycCaseSelect">Dossier de vérification</label><select id="kycCaseSelect"><option value="">Aucun dossier en attente</option></select><label for="kycDocumentType">Type de document</label><select id="kycDocumentType"><option value="identity_front">Pièce d'identité — recto</option><option value="identity_back">Pièce d'identité — verso</option><option value="proof_of_address">Justificatif de domicile</option><option value="business_registration">Document d'entreprise</option><option value="beneficial_owner">Bénéficiaire effectif</option><option value="other">Autre</option></select><label for="kycFile">Choisir un document</label><input id="kycFile" type="file" accept="application/pdf,image/jpeg,image/png"><button id="kycUploadButton" type="button">Téléverser le document en privé</button><div id="kycMessage" class="message" role="status"></div><div id="kycDocuments" class="small"></div></div>
+<div class="panel"><h2>Vérification de mon identité</h2><p class="small">Dépose une demande de vérification. Les documents sont stockés dans un espace privé. Formats PDF, JPEG ou PNG, 8 Mo maximum par fichier.</p><button id="kycButton" type="button">Créer / actualiser mon dossier de vérification</button><label for="kycCaseSelect">Dossier de vérification</label><select id="kycCaseSelect"><option value="">Aucun dossier en attente</option></select><p class="small" id="kycCaseHelp">Si aucun dossier n’apparaît, appuie sur « Créer / actualiser mon dossier de vérification » ci-dessus. Le téléversement sera possible après le chargement du dossier.</p><label for="kycDocumentType">Type de document</label><select id="kycDocumentType"><option value="identity_front">Pièce d'identité — recto</option><option value="identity_back">Pièce d'identité — verso</option><option value="proof_of_address">Justificatif de domicile</option><option value="business_registration">Document d'entreprise</option><option value="beneficial_owner">Bénéficiaire effectif</option><option value="other">Autre</option></select><label for="kycFile">Choisir un document (PDF, JPG ou PNG — 8 Mo maximum)</label><input id="kycFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><p class="small" id="kycFileName">Aucun document sélectionné.</p><button id="kycUploadButton" type="button">Téléverser le document en privé</button><div id="kycMessage" class="message" role="status"></div><div id="kycDocuments" class="small"></div></div>
 <div class="panel"><h2>Enregistrer une entreprise</h2>
 <label for="businessName">Dénomination légale</label><input id="businessName" maxlength="160" placeholder="Nom officiel de l'entreprise">
 <label for="businessCountry">Pays (code ISO à 2 lettres)</label><input id="businessCountry" maxlength="2" value="BF" placeholder="BF">
@@ -301,11 +301,16 @@ $('resetButton').addEventListener('click',async()=>{
  message('loginMessage',error?friendly(error):'Si un compte correspond à cette adresse, un e-mail de réinitialisation sera envoyé.');
 });
 $('logoutButton').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){message('loginMessage',friendly(error));return}await refreshSession()});
+$('kycFile').addEventListener('change',()=>{
+ const file=$('kycFile').files?.[0];
+ $('kycFileName').textContent=file?'Document sélectionné : '+file.name+' · '+Math.ceil(file.size/1024)+' Ko':'Aucun document sélectionné.';
+});
 $('kycButton').addEventListener('click',async()=>{
- setBusy('kycButton',true,'Demander la vérification personnelle');
- try{const r=await api('request_kyc');message('kycMessage',r.message||'Demande enregistrée.');await loadFinanceAccount();}
+ setBusy('kycButton',true,'Création / actualisation du dossier…');
+ try{const r=await api('request_kyc');message('kycMessage',r.message||'Demande enregistrée.');}
  catch(e){message('kycMessage',friendly(e))}
- setBusy('kycButton',false,'Demander la vérification personnelle');
+ try{await loadFinanceAccount();}catch(e){message('kycMessage','Le dossier n’a pas pu être actualisé : '+friendly(e))}
+ setBusy('kycButton',false,'Créer / actualiser mon dossier de vérification');
 });
 $('businessButton').addEventListener('click',async()=>{
  setBusy('businessButton',true,'Soumettre pour vérification');
