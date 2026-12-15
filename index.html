@@ -210,9 +210,11 @@ async function loadFinanceAccount(){
   businessSelect.disabled=false;
   $('merchantBusinessInfo').textContent=eligibleBusinesses.length?'Sélectionne une entreprise vérifiée.':allBusinesses.length?'Tes entreprises sont visibles ici, mais aucune n’est encore vérifiée.':'Aucune entreprise n’est encore enregistrée pour ce compte. Utilise « Enregistrer une entreprise », puis soumets ses justificatifs.';
   const caseSelect=$('kycCaseSelect');caseSelect.replaceChildren();
-  const openCases=(verification.verification_cases||[]).filter(v=>['pending','in_review'].includes(v.status));
-  const caseOpt=document.createElement('option');caseOpt.value='';caseOpt.textContent=openCases.length?'Choisir un dossier':'Aucun dossier en attente';caseSelect.append(caseOpt);
-  for(const c of openCases){const opt=document.createElement('option');opt.value=c.id;opt.textContent=(c.case_type==='kyc'?'Personnel':'Entreprise')+' · '+c.status+' · '+new Date(c.created_at).toLocaleDateString('fr-FR');caseSelect.append(opt);}
+  const allCases=verification.verification_cases||[];
+  const openCases=allCases.filter(v=>['pending','in_review'].includes(v.status));
+  const caseOpt=document.createElement('option');caseOpt.value='';caseOpt.textContent=openCases.length?'Choisir un dossier ouvert':allCases.length?'Aucun dossier ouvert — consulte les statuts ci-dessous':'Aucun dossier créé — appuie sur « Créer / actualiser mon dossier »';caseSelect.append(caseOpt);
+  for(const c of allCases){const isOpen=['pending','in_review'].includes(c.status);const opt=document.createElement('option');opt.value=isOpen?c.id:'';opt.disabled=!isOpen;opt.textContent=(c.case_type==='kyc'?'Personnel':'Entreprise')+' · '+c.status+' · '+new Date(c.created_at).toLocaleDateString('fr-FR')+(isOpen?'':' · fermé');caseSelect.append(opt);}
+  $('kycCaseHelp').textContent=openCases.length?'Choisis un dossier ouvert, puis sélectionne le document à envoyer.':allCases.length?'Tes dossiers existants sont affichés avec leur statut. Un dossier fermé ne peut pas recevoir de document ; utilise le bouton ci-dessus pour demander une nouvelle vérification si nécessaire.':'Aucun dossier de vérification n’est associé à ce compte pour le moment. Appuie sur « Créer / actualiser mon dossier » pour en créer un.';
   const vbox=$('verificationList');vbox.replaceChildren();
   const entries=[...(verification.verification_cases||[]).map(v=>({kind:v.case_type==='kyc'?'Vérification personnelle':'Vérification entreprise',status:v.status,created_at:v.created_at})),...(verification.businesses||[]).map(b=>({kind:'Entreprise : '+b.legal_name,status:b.verification_status,created_at:b.created_at}))];
   if(!entries.length) vbox.textContent='Aucune demande de vérification enregistrée.';
