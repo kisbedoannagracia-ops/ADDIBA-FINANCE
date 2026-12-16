@@ -104,7 +104,13 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: "Le service IA rencontre une difficulté. Réessaie dans quelques instants." }), { status: 502, headers: jsonHeaders });
     }
 
-    const answer = typeof result.output_text === "string" ? result.output_text.trim() : "";
+    const answer = (result.output ?? [])
+      .filter((item: any) => item.type === "message")
+      .flatMap((item: any) => item.content ?? [])
+      .filter((part: any) => part.type === "output_text")
+      .map((part: any) => part.text)
+      .join("\\n")
+      .trim();
     if (!answer) {
       return new Response(JSON.stringify({ error: "Le service IA n'a pas retourné de réponse exploitable." }), { status: 502, headers: jsonHeaders });
     }
