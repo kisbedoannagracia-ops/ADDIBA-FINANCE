@@ -145,8 +145,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* ADDIBA FINANCE — reproduction du modèle mobile de référence */
 .finance-reference-header{position:relative;min-height:76px;padding:10px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#101f3c,#102c51 70%,#075b50)}
-.finance-brand-mark{display:grid;place-items:center;width:48px;height:48px;color:#20bd83;font-size:2.8rem;font-weight:1000;line-height:1;text-shadow:4px 3px #1688e8}
-.finance-reference-header .brand{font-size:1.35rem;line-height:1.05;display:flex;flex-direction:column}.finance-reference-header .brand span{color:#20bd83}.finance-reference-header .headnote{margin-left:auto}
+
+.finance-reference-header .brand{font-size:1.25rem;font-weight:850;letter-spacing:.025em;line-height:1.05;display:block}.finance-reference-header .brand span{color:#20bd83}.finance-reference-header .brand span{color:#20bd83}.finance-reference-header .headnote{margin-left:auto}
 .finance-header-actions{display:flex;align-items:center;gap:12px}.finance-header-actions a{position:relative;color:#fff;text-decoration:none;font-size:1.4rem}.finance-header-actions i{position:absolute;right:-6px;top:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e53950;color:#fff;font-size:.62rem;font-style:normal}.finance-header-actions button{width:auto;margin:0;padding:0;background:transparent;color:#fff;font-size:1.45rem}
 .finance-phone-bottom-nav{display:none}
 @media(max-width:720px){
