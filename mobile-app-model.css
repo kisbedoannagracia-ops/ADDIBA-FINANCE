@@ -1,0 +1,41 @@
+/* ADDIBA FINANCE — modèle mobile premium, couche additive (préserve les fonctions existantes) */
+:root{--finance-navy:#101f3c;--finance-green:#20bd83;--finance-bg:#f5f7fb;--finance-line:#e2e8f0}
+body{background:var(--finance-bg);color:#17243a}
+body>header{background:linear-gradient(105deg,#101f3c,#1b365c 78%,#104b43);box-shadow:0 8px 26px #101f3c20;padding:16px max(18px,calc((100% - 1120px)/2))}
+.brand{font-size:1.2rem;letter-spacing:-.02em}
+main{margin:18px auto 28px}
+.hero{border-radius:22px;background:linear-gradient(130deg,#101f3c,#1b365c 72%,#0d5548);box-shadow:0 12px 28px #101f3c18}
+.hero h1{letter-spacing:-.035em}
+.hero-mark{border-color:#ffffff45;background:#ffffff0b}
+.notice{border-left-width:4px;border-radius:13px;box-shadow:0 4px 14px #14284a08}
+.panel,.card{border:1px solid var(--finance-line);border-radius:16px;box-shadow:0 6px 20px #14284a08}
+.section-title{letter-spacing:-.02em}
+button{border-radius:10px;background:var(--finance-green);color:#062c20}
+button.secondary{background:#edf2f7;color:var(--finance-navy)}
+input,select{border-radius:10px;min-height:46px}
+input:focus,select:focus{outline:3px solid #20bd8333;border-color:var(--finance-green)}
+.account.show>.panel{border:0;background:transparent;box-shadow:none;padding:0}
+.account-top{background:linear-gradient(120deg,#101f3c,#1b365c);color:#fff;padding:18px;border-radius:17px;box-shadow:0 8px 22px #101f3c18}
+.account-top h2,.account-top .small{color:#fff}
+.account .profile-box{background:#eaf8f2;border:1px solid #d2f0e2;border-radius:13px}
+.account .auth-wrap>.panel{min-width:0}
+.account .auth-wrap>.panel h2{color:#101f3c}
+#authArea .auth-wrap{align-items:stretch}
+#authArea form.panel{box-shadow:0 8px 24px #14284a0a}
+footer{padding-bottom:34px}
+@media(max-width:720px){
+ body>header{position:sticky;top:0;z-index:30;padding:14px 18px}
+ main{margin:12px auto 22px;padding:0 12px}
+ .hero{grid-template-columns:1fr;padding:22px;border-radius:18px;gap:16px}
+ .hero-mark{justify-self:stretch;padding:16px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .auth-wrap{grid-template-columns:1fr;gap:12px}
+ .panel,.card{padding:15px;border-radius:14px}
+ .account-top{align-items:flex-start}
+ .account .auth-wrap>.panel{padding:15px}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:1fr}
+ main{padding:0 10px}
+ .hero h1{font-size:1.85rem}
+}
