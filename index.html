@@ -16,12 +16,29 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 .auth-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.panel h2{margin:0 0 14px;color:var(--navy);font-size:1.15rem}label{display:block;font-size:.82rem;font-weight:650;margin:10px 0 5px}input{width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:9px;font:inherit;background:white;color:var(--ink)}input:focus{outline:2px solid #20bd8366;border-color:var(--green)}button{border:0;border-radius:9px;background:var(--green);color:#062c20;font-weight:800;padding:12px 17px;font:inherit;cursor:pointer;width:100%;margin-top:14px}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:1;cursor:not-allowed;background:var(--green)!important;color:#062c20!important;border:0!important;filter:none}button.secondary:disabled{background:#edf2f7!important;color:var(--navy)!important;border:0!important}select{width:100%;max-width:100%;min-height:46px;padding:10px 12px;border:1px solid #ccd6e2;border-radius:9px;background:#fff;color:var(--ink);font:inherit}select:disabled{background:#f5f7fa;color:#697586;opacity:1}.small{font-size:.78rem;color:var(--muted)}.message{margin-top:12px;padding:10px 12px;border-radius:9px;background:#f0f5f8;color:#33445b;font-size:.86rem;display:none}.message.show{display:block}.account{display:none}.account.show{display:block}.account-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.account-top button{width:auto;margin:0}.profile-box{background:#f5f8fb;border-radius:12px;padding:15px;margin-top:14px}.profile-box strong{color:var(--navy)}footer{max-width:1120px;margin:28px auto;padding:0 18px 28px;color:var(--muted);font-size:.8rem}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.hero-mark{justify-self:start}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.auth-wrap{grid-template-columns:1fr}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}.headnote{display:none}}
+
+.password-field{position:relative;display:flex;align-items:center}.password-field input{padding-right:52px}.password-field .password-visibility{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:38px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#52647d;font-size:1.1rem;cursor:pointer}.password-field .password-visibility:focus-visible{outline:2px solid #20bd83;outline-offset:2px}
 </style>
+<link rel="stylesheet" href="./mobile-app-model.css?v=20261218-1">
 </head>
 <body>
 <header><div class="brand">ADDIBA <span>FINANCE</span></div><div class="headnote">Espace financier sécurisé</div></header>
-<main>
+<main id="finance-home">
 <section class="hero"><div><h1>La finance connectée, en toute confiance.</h1><p>Un espace conçu pour les particuliers, les commerçants et les entreprises. Identité sécurisée, gestion financière structurée et interopérabilité au cœur de l'expérience.</p></div><div class="hero-mark"><strong>ADDIBA</strong><small>FINANCE · UEMOA & international</small></div></section>
+
+<nav class="finance-app-nav" aria-label="Navigation ADDIBA FINANCE">
+  <a href="#finance-home" aria-current="page">Accueil</a><a href="#authArea">Connexion</a><a href="#accountArea">Mon espace</a><a href="#services-finance">Services</a><a href="https://kisbedoannagracia-ops.github.io/Addiba/pages/finance/assistant.html">Assistant IA</a>
+</nav>
+<section class="finance-workspace" aria-label="Accès rapide ADDIBA FINANCE">
+  <div class="finance-workspace-head"><span>VOTRE ESPACE FINANCIER</span><h2>Une expérience financière unifiée</h2><p>Retrouvez vos accès, vos demandes et les services disponibles depuis un même espace.</p></div>
+  <div class="finance-shortcuts">
+    <a href="#authArea"><span>01</span><strong>Créer un accès</strong><small>Inscription sécurisée</small></a>
+    <a href="#authArea"><span>02</span><strong>Me connecter</strong><small>Accéder à mon compte</small></a>
+    <a href="#accountArea"><span>03</span><strong>Mon espace</strong><small>Profil et demandes</small></a>
+    <a href="#services-finance"><span>04</span><strong>Nos services</strong><small>Découvrir les fonctionnalités</small></a>
+  </div>
+</section>
+
 <div class="notice"><strong>Ouverture progressive des services.</strong> L'inscription et l'accès au compte sont disponibles. Les opérations financières réelles seront activées uniquement après les validations réglementaires et les accords avec des prestataires agréés. Aucun dépôt ni transfert d'argent n'est proposé à ce stade.</div>
 <section id="authArea">
 <h2 class="section-title">Accéder à ADDIBA FINANCE</h2>
@@ -29,12 +46,12 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <form class="panel" id="signupForm"><h2>Créer mon accès</h2>
 <label for="name">Nom complet</label><input id="name" name="name" autocomplete="name" required maxlength="100">
 <label for="signupEmail">Adresse e-mail</label><input id="signupEmail" name="email" type="email" autocomplete="email" required>
-<label for="signupPassword">Mot de passe</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" required>
+<label for="signupPassword">Mot de passe</label><div class="password-field"><input id="signupPassword" name="password" type="password" autocomplete="new-password" required><button class="password-visibility" type="button" data-password-toggle="signupPassword" aria-label="Afficher le mot de passe" aria-pressed="false">◉</button></div>
 <p class="small">Utilise un mot de passe long et unique. La confirmation peut être envoyée par e-mail.</p>
 <button id="signupButton" type="submit">Créer mon compte</button><div id="signupMessage" class="message" role="status"></div></form>
 <form class="panel" id="loginForm"><h2>Me connecter</h2>
 <label for="loginEmail">Adresse e-mail</label><input id="loginEmail" name="email" type="email" autocomplete="email" required>
-<label for="loginPassword">Mot de passe</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+<label for="loginPassword">Mot de passe</label><div class="password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" required><button class="password-visibility" type="button" data-password-toggle="loginPassword" aria-label="Afficher le mot de passe" aria-pressed="false">◉</button></div>
 <button id="loginButton" type="submit">Se connecter</button><button class="secondary" id="resetButton" type="button">Mot de passe oublié</button><div id="loginMessage" class="message" role="status"></div></form>
 </div></section>
 <section class="account" id="accountArea"><div class="panel"><div class="account-top"><div><h2>Mon espace</h2><div class="small" id="accountEmail"></div></div><button class="secondary" id="logoutButton" type="button">Déconnexion</button></div><div class="profile-box"><strong>Identité ADDIBA</strong><p id="identityStatus" class="small">Vérification de votre profil…</p><p class="small" id="addibaCode">Identifiant : chargement…</p></div>
@@ -54,12 +71,12 @@ main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gr
 <div class="panel"><h2>Console d'administration</h2><p class="small">Accès réservé aux comptes habilités et authentifiés en MFA. Les décisions KYC/KYB et portefeuilles exigent deux administrateurs distincts donnant la même décision.</p><button id="adminLoadButton" class="secondary" type="button">Ouvrir la file de vérification</button><button id="adminDocumentsButton" class="secondary" type="button">Charger les documents KYC/KYB</button><div id="adminMessage" class="message" role="status"></div><div id="adminQueue"></div><div id="adminDocuments"></div></div>
 </div></div></section>
 <h2 class="section-title">Les services ADDIBA FINANCE</h2>
-<section class="grid" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
+<section class="grid" id="services-finance" aria-label="Services"><article class="card"><div class="glyph">ID</div><h3>ADDIBA ID</h3><p>Un accès personnel sécurisé et une identité propre à l'écosystème financier.</p><span class="state">Accès en cours de mise en place</span></article>
 <article class="card"><div class="glyph">W</div><h3>Portefeuilles</h3><p>Comptes personnels et marchands, avec suivi par devise.</p><span class="state">Activation réglementaire requise</span></article>
 <article class="card"><div class="glyph">↔</div><h3>Transferts</h3><p>Transferts internes et interopérabilité via des partenaires autorisés.</p><span class="state">Partenaires à contractualiser</span></article>
 <article class="card"><div class="glyph">◎</div><h3>Mobile Money & banques</h3><p>Connecteurs de paiement et de règlement sécurisés.</p><span class="state">Intégrations à valider</span></article>
 <article class="card"><div class="glyph">▤</div><h3>Espace commerçant</h3><p>Encaissements, suivi des règlements et outils de gestion professionnelle.</p><span class="state">Préparation</span></article>
-<article class="card"><div class="glyph">API</div><h3>FINANCE CONNECT</h3><p>Services d'intégration destinés aux entreprises et partenaires approuvés.</p><span class="state">Préparation</span></article></section>
+<article class="card"><div class="glyph">API</div><h3>FINANCE CONNECT</h3><p>Services d'intégration destinés aux entreprises et partenaires approuvés.</p><span class="state">Préparation</span></article><article class="card"><div class="glyph">IA</div><h3>Assistant IA</h3><p>Pose tes questions sur ADDIBA FINANCE et analyse les écritures autorisées sans envoyer les données financières au modèle.</p><a class="state" href="https://kisbedoannagracia-ops.github.io/Addiba/pages/finance/assistant.html">Ouvrir l’assistant intelligent ↗</a></article></section>
 </main>
 <footer>© ADDIBA FINANCE. Les services financiers sont soumis aux autorisations applicables, aux contrôles de conformité et aux contrats des prestataires agréés.</footer>
 <!-- Le secours REST unique est déclaré après le module principal. -->
@@ -514,6 +531,19 @@ window.addEventListener("load", function () {
     }
   });
   if (message) { message.textContent = "Mode de secours activé pour rétablir la connexion."; message.classList.add("show"); }
+});
+</script>
+
+<script>
+document.querySelectorAll('[data-password-toggle]').forEach((button)=>{
+  button.addEventListener('click',()=>{
+    const field=document.getElementById(button.dataset.passwordToggle);
+    if(!field)return;
+    const visible=field.type==='password';
+    field.type=visible?'text':'password';
+    button.setAttribute('aria-pressed',String(visible));
+    button.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');
+  });
 });
 </script>
 </body></html>
