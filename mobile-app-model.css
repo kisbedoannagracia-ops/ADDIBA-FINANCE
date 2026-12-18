@@ -141,3 +141,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Tableau de bord ADDIBA FINANCE conforme au modèle de référence, sans données financières fictives */
 .finance-reference-dashboard{display:grid;grid-template-columns:225px minmax(0,1fr);gap:0;margin:20px 0 28px;border:1px solid #e1e8f0;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 12px 32px #101f3c12}.fr-sidebar{display:flex;flex-direction:column;gap:7px;padding:20px 13px;background:linear-gradient(180deg,#101f3c,#0d4a42);color:#fff}.fr-brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-size:1.4rem;font-weight:950}.fr-brand span{font-size:.94rem;line-height:1.05}.fr-sidebar>a{padding:11px 10px;border-radius:10px;color:#e7f1f8;text-decoration:none;font-size:.82rem;font-weight:700}.fr-sidebar>a.active,.fr-sidebar>a:hover{background:#20bd83;color:#062c20}.fr-main{min-width:0;padding:22px;background:#f7f9fc}.fr-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.fr-head>div>span{font-size:.7rem;font-weight:900;letter-spacing:.1em;color:#138b67}.fr-head h2{margin:5px 0;color:#101f3c;font-size:clamp(1.35rem,2.5vw,1.9rem)}.fr-head p{margin:0;color:#65738a}.fr-status{padding:7px 10px;border-radius:999px;background:#fff2d8;color:#805d16;font-size:.7rem;font-weight:800}.fr-balance{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:20px 0 13px;padding:22px;border-radius:18px;background:linear-gradient(115deg,#101f3c,#153d63 70%,#087c61);color:#fff}.fr-balance small{font-size:.72rem;letter-spacing:.1em;color:#c9d8e8;font-weight:800}.fr-balance h3{margin:7px 0 2px;font-size:1rem}.fr-balance strong{font-size:1.7rem}.fr-balance p{margin:5px 0 0;color:#d5e2ef;font-size:.8rem}.fr-chart{display:grid;place-items:center;width:90px;height:90px;border-radius:50%;background:#ffffff16;color:#20bd83;font-size:3.2rem}.fr-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fr-actions a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px;border-radius:14px;background:#fff;border:1px solid #e1e8f0;color:#101f3c;text-decoration:none;font-size:1.3rem}.fr-actions b{font-size:.82rem}.fr-actions small{font-size:.68rem;color:#778397;text-align:center}.fr-section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px}.fr-section-head h3,.fr-lower h3{margin:0;color:#101f3c;font-size:1rem}.fr-section-head span{font-size:.72rem;color:#65738a}.fr-currencies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fr-currencies>div{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid #e1e8f0;border-radius:13px;background:#fff}.fr-currencies b{color:#101f3c}.fr-currencies small{font-size:.72rem;color:#65738a}.fr-lower{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:12px}.fr-lower article{padding:16px;border:1px solid #e1e8f0;border-radius:14px;background:#fff}.fr-lower p{color:#65738a;font-size:.8rem}.fr-lower a{color:#087a55;text-decoration:none;font-weight:800;font-size:.8rem}.fr-lower .fr-security{background:#e5f8f0;border-color:#c9efdf}
 @media(max-width:720px){.finance-reference-dashboard{grid-template-columns:1fr;margin:14px 0 22px;border-radius:16px}.fr-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:12px}.fr-brand{grid-column:1/-1;padding:4px 8px 12px}.fr-sidebar>a{font-size:.74rem;padding:9px 8px}.fr-main{padding:14px}.fr-head{align-items:flex-start;flex-direction:column}.fr-status{white-space:normal}.fr-balance{padding:17px}.fr-chart{width:65px;height:65px;font-size:2.3rem}.fr-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fr-currencies{grid-template-columns:1fr}.fr-lower{grid-template-columns:1fr}}
+
+
+/* ADDIBA FINANCE — reproduction du modèle mobile de référence */
+.finance-reference-header{position:relative;min-height:76px;padding:10px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#101f3c,#102c51 70%,#075b50)}
+.finance-brand-mark{display:grid;place-items:center;width:48px;height:48px;color:#20bd83;font-size:2.8rem;font-weight:1000;line-height:1;text-shadow:4px 3px #1688e8}
+.finance-reference-header .brand{font-size:1.35rem;line-height:1.05;display:flex;flex-direction:column}.finance-reference-header .brand span{color:#20bd83}.finance-reference-header .headnote{margin-left:auto}
+.finance-header-actions{display:flex;align-items:center;gap:12px}.finance-header-actions a{position:relative;color:#fff;text-decoration:none;font-size:1.4rem}.finance-header-actions i{position:absolute;right:-6px;top:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#e53950;color:#fff;font-size:.62rem;font-style:normal}.finance-header-actions button{width:auto;margin:0;padding:0;background:transparent;color:#fff;font-size:1.45rem}
+.finance-phone-bottom-nav{display:none}
+@media(max-width:720px){
+ body>header.finance-reference-header{position:relative;top:auto;z-index:31;min-height:76px;padding:10px 14px;gap:8px}
+ .finance-reference-header .headnote{display:none}
+ .finance-header-actions{margin-left:auto}
+ #finance-home{margin:0 auto 88px;padding:0 10px;max-width:560px}
+ #finance-home>.hero,#finance-home>.finance-app-nav,#finance-home>.finance-workspace{display:none!important}
+ .finance-reference-dashboard{display:block;margin:0 -10px 16px;border:0;border-radius:0 0 20px 20px;box-shadow:none;background:#f5f7fb}
+ .fr-sidebar{display:none}
+ .fr-main{padding:12px;background:#f5f7fb}
+ .fr-head{display:none}
+ .fr-balance{position:relative;min-height:150px;margin:0 0 14px;padding:19px;border-radius:18px;background:linear-gradient(115deg,#101f3c,#143c67 68%,#07815e)}
+ .fr-balance small{font-size:.78rem;letter-spacing:0}
+ .fr-balance h3{font-size:1.15rem}
+ .fr-balance strong{font-size:2rem}
+ .fr-chart{width:94px;height:94px;border-radius:50%;background:#ffffff12;font-size:3rem}
+ .fr-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .fr-actions a{min-height:82px;justify-content:center;padding:9px 3px;border-radius:13px;background:linear-gradient(145deg,#164b86,#102f5b);color:#fff;border:0;font-size:1.35rem}
+ .fr-actions b{font-size:.69rem;color:#fff}.fr-actions small{display:none}
+ .fr-section-head{margin:17px 2px 8px}.fr-section-head h3{font-size:1.05rem}
+ .fr-currencies{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .fr-currencies>div{align-items:center;padding:12px 5px;border-radius:12px;text-align:center}
+ .fr-currencies b{font-size:.82rem}.fr-currencies small{font-size:.62rem}
+ .fr-lower{grid-template-columns:1fr;margin-top:12px}
+ .fr-lower article{padding:14px;border-radius:13px}
+ .finance-phone-bottom-nav{position:fixed;z-index:55;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e0e7f0;background:#fff;box-shadow:0 -5px 18px #10213b12}
+ .finance-phone-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#263c59;text-decoration:none;font-size:.68rem;font-weight:700}
+ .finance-phone-bottom-nav a span{font-size:1.25rem}.finance-phone-bottom-nav a.active{color:#0ca878}
+ body:has(.finance-phone-bottom-nav) footer{padding-bottom:90px}
+}
+@media(max-width:380px){.fr-balance{padding:15px}.fr-chart{width:70px;height:70px;font-size:2.3rem}.fr-actions b{font-size:.62rem}}
