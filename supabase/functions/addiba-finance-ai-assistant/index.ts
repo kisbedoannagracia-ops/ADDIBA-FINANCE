@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = "https://kisbedoannagracia-ops.github.io";
+const ALLOWED_ORIGINS = new Set(["https://kisbedoannagracia-ops.github.io", "https://kisbedoanna932-stack.github.io"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -39,7 +39,7 @@ Réponds d'abord à la question, sans inventer de fonctionnalité ni demander à
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  if (origin && origin !== ALLOWED_ORIGIN) {
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return new Response(JSON.stringify({ error: "Origine non autorisée." }), { status: 403, headers: jsonHeaders });
   }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
