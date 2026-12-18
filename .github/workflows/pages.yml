@@ -3,6 +3,8 @@ name: Deploy ADDIBA FINANCE to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify the mobile model assets and key navigation
+        run: |
+          test -s index.html
+          test -s mobile-app-model.css
+          grep -q 'mobile-app-model.css' index.html
+          grep -q 'finance-app-nav' index.html
+          grep -q 'data-password-toggle' index.html
+          grep -q 'id="services-finance"' index.html
+          grep -q '@media(max-width:720px)' mobile-app-model.css
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
