@@ -96,3 +96,44 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .finance-shortcuts small{color:#65738a;font-size:.76rem}
 @media(max-width:720px){.finance-app-nav{top:60px;padding:9px 12px}.finance-workspace{padding:17px;border-radius:16px}.finance-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.finance-shortcuts a{padding:13px}}
 @media(max-width:390px){.finance-shortcuts{grid-template-columns:1fr}}
+
+
+/* Harmonisation finale du modèle ADDIBA FINANCE — tableau de bord et vues adaptatives */
+body>header{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:none}
+body>header .brand{color:#fff;font-weight:900}
+body>header .brand span{color:#20bd83}
+body>header .headnote{color:#dbe7f4;font-size:.82rem;font-weight:700}
+.finance-app-nav a{transition:background .18s ease,color .18s ease,transform .18s ease}
+.finance-app-nav a:hover,.finance-app-nav a:focus-visible{background:#e5f8f0;color:#087a55;transform:translateY(-1px)}
+.finance-workspace{position:relative;overflow:hidden}
+.finance-workspace:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#20bd83}
+.finance-shortcuts a{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.finance-shortcuts a:hover,.finance-shortcuts a:focus-visible{transform:translateY(-2px);border-color:#20bd83;box-shadow:0 10px 22px #14284a10}
+#authArea,#accountArea,#services-finance{scroll-margin-top:92px}
+#authArea>.section-title,#services-finance>.section-title{color:#101f3c}
+#accountArea .auth-wrap>.panel{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#accountArea .auth-wrap>.panel h2{font-size:1.08rem;line-height:1.3}
+#accountArea .auth-wrap>.panel button{align-self:flex-start}
+#accountArea .profile-box{padding:18px 20px}
+#accountArea .account-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.grid .card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;transition:transform .18s ease,box-shadow .18s ease}
+.grid .card:hover{transform:translateY(-2px);box-shadow:0 14px 28px #14284a12}
+.grid .card h3{margin:2px 0;color:#101f3c}
+.grid .card p{flex:1;color:#65738a;line-height:1.55}
+.state{line-height:1.3}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #20bd8366;outline-offset:2px}
+.password-field{display:flex;align-items:center;gap:6px}
+.password-field input{min-width:0;flex:1}
+.password-visibility{flex:0 0 44px;width:44px;min-height:44px;padding:8px;border:1px solid #d9e2ed;background:#f5f7fb;color:#101f3c}
+@media(max-width:720px){
+ body>header{gap:8px;padding:12px 15px}
+ body>header .headnote{font-size:.7rem;text-align:right}
+ .finance-app-nav{top:58px}
+ #accountArea .account-top{align-items:flex-start}
+ #accountArea .auth-wrap>.panel{gap:7px}
+}
+@media(max-width:390px){
+ body>header .brand{font-size:1rem}
+ body>header .headnote{max-width:130px}
+ .finance-app-nav a{padding:8px 11px;font-size:.76rem}
+}
