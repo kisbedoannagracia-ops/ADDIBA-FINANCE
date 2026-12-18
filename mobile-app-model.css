@@ -78,3 +78,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:721px){
  #accountArea .auth-wrap>.panel:first-child{grid-column:1}
 }
+
+
+/* Structure applicative ADDIBA FINANCE — navigation et raccourcis fonctionnels */
+.finance-app-nav{position:sticky;top:0;z-index:25;display:flex;gap:8px;overflow-x:auto;padding:10px max(18px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e2e8f0;scrollbar-width:none}
+.finance-app-nav::-webkit-scrollbar{display:none}
+.finance-app-nav a{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:#f0f4f8;color:#263b57;text-decoration:none;font-size:.82rem;font-weight:800}
+.finance-app-nav a:first-child{background:#e5f8f0;color:#087a55}
+.finance-workspace{margin:20px 0 24px;padding:24px;border:1px solid #e1e8f0;border-radius:20px;background:linear-gradient(145deg,#fff,#f3f7fb);box-shadow:0 8px 24px #14284a08}
+.finance-workspace-head span{color:#168b66;font-size:.72rem;font-weight:900;letter-spacing:.12em}
+.finance-workspace-head h2{margin:7px 0;color:#101f3c;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.035em}
+.finance-workspace-head p{max-width:660px;color:#65738a}
+.finance-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.finance-shortcuts a{display:flex;min-width:0;flex-direction:column;gap:6px;padding:15px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;text-decoration:none}
+.finance-shortcuts a>span{color:#168b66;font-size:.72rem;font-weight:900}
+.finance-shortcuts strong{color:#101f3c;font-size:.9rem}
+.finance-shortcuts small{color:#65738a;font-size:.76rem}
+@media(max-width:720px){.finance-app-nav{top:60px;padding:9px 12px}.finance-workspace{padding:17px;border-radius:16px}.finance-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.finance-shortcuts a{padding:13px}}
+@media(max-width:390px){.finance-shortcuts{grid-template-columns:1fr}}
