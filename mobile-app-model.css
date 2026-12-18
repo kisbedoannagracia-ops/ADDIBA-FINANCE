@@ -179,3 +179,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  body:has(.finance-phone-bottom-nav) footer{padding-bottom:90px}
 }
 @media(max-width:380px){.fr-balance{padding:15px}.fr-chart{width:70px;height:70px;font-size:2.3rem}.fr-actions b{font-size:.62rem}}
+
+
+/* ADDIBA FINANCE reste autonome : aucun lien de navigation vers le dépôt ADDIBA. */
+@media(max-width:720px){
+ body>header.finance-reference-header{display:flex!important}
+ #finance-home>.hero,#finance-home>.finance-app-nav,#finance-home>.finance-workspace{display:none!important}
+ .finance-reference-dashboard{display:block!important}
+ .fr-sidebar{display:none!important}
+ .fr-main{display:block!important}
+ .fr-head{display:none!important}
+ .finance-phone-bottom-nav{display:grid!important}
+}
