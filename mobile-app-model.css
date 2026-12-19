@@ -200,3 +200,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #finance-home>.finance-app-nav.is-open{display:flex!important;position:relative;top:auto;z-index:32;flex-direction:column;align-items:stretch;gap:4px;width:100%;max-height:calc(100dvh - 150px);overflow-y:auto;margin:0 0 12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:0 0 14px 14px;background:#fff;box-shadow:0 12px 24px #101f3c18}
  #finance-home>.finance-app-nav.is-open a{display:flex;align-items:center;min-height:44px;padding:10px 13px;border-radius:8px;background:#f0f4f8;color:#263b57;font-size:14px}
 }
+
+
+/* Alignement horizontal et vertical du nom ADDIBA FINANCE */
+body > header.finance-reference-header > .brand {
+ display:inline-flex !important;align-items:center !important;justify-content:flex-start !important;align-self:center !important;
+ flex:0 0 auto !important;min-height:42px !important;margin:0 auto 0 0 !important;padding:0 !important;
+ line-height:1 !important;white-space:nowrap !important;vertical-align:middle !important;
+}
+body > header.finance-reference-header > .brand span {display:inline !important;line-height:1 !important;vertical-align:baseline !important;}
+body > header.finance-reference-header > .finance-header-actions {display:inline-flex !important;align-items:center !important;align-self:center !important;margin:0 !important;}
+@media(max-width:720px){body > header.finance-reference-header{align-items:center !important;}body > header.finance-reference-header > .brand{align-self:center !important;}}
