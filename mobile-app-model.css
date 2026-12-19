@@ -191,3 +191,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .fr-head{display:none!important}
  .finance-phone-bottom-nav{display:grid!important}
 }
+
+
+/* Navigation mobile ouverte : panneau lisible sous l'en-tête */
+.finance-header-actions .finance-menu-toggle{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:42px;height:42px;padding:0;margin:0;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff}
+.finance-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:#fff}
+@media(max-width:720px){
+ #finance-home>.finance-app-nav.is-open{display:flex!important;position:relative;top:auto;z-index:32;flex-direction:column;align-items:stretch;gap:4px;width:100%;max-height:calc(100dvh - 150px);overflow-y:auto;margin:0 0 12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:0 0 14px 14px;background:#fff;box-shadow:0 12px 24px #101f3c18}
+ #finance-home>.finance-app-nav.is-open a{display:flex;align-items:center;min-height:44px;padding:10px 13px;border-radius:8px;background:#f0f4f8;color:#263b57;font-size:14px}
+}
