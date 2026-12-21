@@ -208,36 +208,29 @@ La PR #42 a été retrouvée dans l'historique GitHub avec l'état fusionnée le
 Aucun paramètre Auth n'a été modifié, aucune policy RLS n'a été créée, aucun index n'a été supprimé, aucun secret n'a été lu ou changé, aucune fonction Edge n'a été redéployée, aucun test externe payant n'a été lancé et aucun flux financier réel n'a été activé.
 
 
-## 7. Addendum — écart entre le code IA versionné et la fonction déployée
 
-**Collecte complémentaire : 21 décembre 2026, 15:34 UTC.** Comparaison en lecture seule entre le fichier versionné dans `main` et le contenu renvoyé par Supabase pour la fonction active `addiba-finance-ai-assistant` (version 7, `verify_jwt=true`).
+## 8. Addendum — comparaison source Git / fonction IA déployée
 
-### F9 — Dérive entre source Git et fonction active
+**Collecte complémentaire : 21 décembre 2026, 15:34 UTC.** Comparaison en lecture seule du fichier `supabase/functions/addiba-finance-ai-assistant/index.ts` dans `main` et du contenu retourné par Supabase pour la fonction active v7 (`verify_jwt=true`).
 
-Le fichier `supabase/functions/addiba-finance-ai-assistant/index.ts` présent dans `main` ne correspond pas au code retourné pour la fonction Supabase active :
-- le code versionné utilise le modèle `gpt-6-luna`, sans outil de recherche web, avec 900 tokens de sortie;
-- la fonction déployée v7 utilise `gpt-6.3-astra`, active `web_search`, limite les appels d'outil à 3 et prévoit 1 800 tokens de sortie;
-- le texte d'instructions de la fonction déployée comporte des capacités généralistes supplémentaires qui ne figurent pas dans le fichier versionné;
-- les deux versions utilisent `store: false` et limitent l'historique transmis à six messages.
+### F12 — Dérive entre la source versionnée et le code exécuté
 
-**Risque :** un audit du seul dépôt ne décrit pas fidèlement le comportement réellement exécuté. Une future publication à partir de `main` pourrait remplacer la version active par un comportement différent.
+Les deux contenus ne sont pas identiques :
+- le fichier versionné dans `main` utilise le modèle `gpt-6-luna`, n'active pas `web_search` et fixe `max_output_tokens` à 900;
+- la fonction active v7 utilise le modèle `gpt-6.3-astra`, active `web_search`, limite les appels d'outil à 3 et fixe `max_output_tokens` à 1 800;
+- les instructions système de la fonction active contiennent des capacités généralistes supplémentaires absentes de la source versionnée;
+- les deux versions exigent un JWT, vérifient la session auprès de Supabase Auth, utilisent `store: false` et limitent l'historique à six éléments admissibles.
 
-**Action requise :** récupérer et comparer tous les fichiers et dépendances exacts de la fonction déployée, identifier la source de vérité, puis synchroniser le dépôt par une PR dédiée après revue. Ne pas redéployer la fonction ni écraser le code déployé avant validation.
+**Risque :** le dépôt Git ne constitue pas actuellement une représentation fidèle de la fonction réellement exécutée. Un futur déploiement construit depuis `main` pourrait remplacer le comportement actif par une version différente.
 
-### F10 — Limitation de débit et contrôle de coût de l'assistant
+**Action requise :** comparer l'ensemble des fichiers et dépendances de la fonction déployée, identifier la source de vérité, puis synchroniser le dépôt par une PR dédiée et testée. Aucun redéploiement ni remplacement de la fonction active ne doit être effectué avant revue et approbation.
 
-La lecture statique de la fonction déployée v7 montre une validation JWT, une limite de longueur du message et une réduction de l'historique. Elle ne montre pas de mécanisme explicite de limitation de débit par utilisateur, de budget journalier/mensuel, ni de coupe-circuit de dépenses dans le code inspecté.
+### F13 — Séparateurs de lignes des réponses IA
 
-**Risque :** un compte authentifié abusé ou automatisé peut entraîner une consommation API non maîtrisée, même si l'accès exige un JWT.
+Dans les deux contenus inspectés, l'assemblage des textes utilise la séquence source `"\\\\n"` au lieu d'un saut de ligne réel `"\\n"`. Cela peut faire apparaître les caractères littéraux `\\n` dans la réponse au lieu de créer de nouvelles lignes.
 
-**Action requise :** concevoir une limitation atomique côté serveur par utilisateur et par période, des plafonds de coût/usage, une protection contre les requêtes concurrentes, des délais d'attente et des alertes. Les valeurs de quotas doivent être choisies avec la propriétaire avant mise en œuvre. Ne jamais compter sur une limite côté navigateur.
+**Action requise :** confirmer le rendu dans l'interface réelle avec un test contrôlé, puis proposer une correction ciblée si le défaut est reproduit. Aucun changement de code n'a été appliqué.
 
-### F11 — Séparateurs de lignes dans la réponse IA
+### Limites
 
-Dans le code versionné et dans le code déployé inspectés, les réponses sont assemblées avec la chaîne littérale `"\\\\n"` (deux caractères d'échappement dans le source), plutôt qu'avec un saut de ligne réel `"\\n"`. Selon le rendu client, les séparateurs peuvent apparaître comme les caractères `\\n` dans la réponse au lieu de créer des lignes.
-
-**Action requise :** confirmer le rendu dans l'interface réelle, puis corriger dans une PR ciblée si le défaut est reproduit. Aucun changement de code n'a été appliqué pendant cet audit.
-
-### Limites de cette comparaison
-
-La comparaison porte sur le fichier `index.ts` retourné par GitHub et celui retourné par l'API de gestion Supabase. Elle ne prouve ni la présence ni la validité du secret `OPENAI_API_KEY`, ni la réussite d'un appel OpenAI, ni la validité opérationnelle du nom de modèle. Aucun secret n'a été lu et aucun appel facturable n'a été lancé.
+Cette comparaison porte sur le fichier `index.ts` retourné par GitHub et le code de la fonction retourné par Supabase. Elle ne prouve ni la présence ni la validité du secret `OPENAI_API_KEY`, ni la réussite d'un appel réel, ni la disponibilité effective du modèle configuré. Aucun secret n'a été lu et aucun appel facturable n'a été lancé.
