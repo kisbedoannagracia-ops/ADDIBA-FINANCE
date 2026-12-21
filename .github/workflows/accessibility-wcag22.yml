@@ -1,0 +1,35 @@
+name: WCAG 2.2 AA accessibility baseline
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  axe-accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install axe CLI and Chrome driver manager
+        run: npm install --global @axe-core/cli@4.14.1 browser-driver-manager
+      - name: Install Chrome driver
+        run: browser-driver-manager install chrome
+      - name: Scan public pages against WCAG 2.2 A/AA rules
+        run: |
+          mkdir -p axe-results
+          axe "https://kisbedoannagracia-ops.github.io/ADDIBA-FINANCE/" --tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa --load-delay=2000 --save finance-home.json --dir ./axe-results --exit
+      - name: Upload accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wcag-2-2-aa-axe-results
+          path: axe-results/
+          if-no-files-found: warn

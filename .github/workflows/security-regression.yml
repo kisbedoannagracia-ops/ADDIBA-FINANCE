@@ -1,0 +1,22 @@
+name: ADDIBA FINANCE security regression checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auth-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify authentication does not bypass Supabase Auth or MFA
+        run: node scripts/security-auth-regression.mjs
