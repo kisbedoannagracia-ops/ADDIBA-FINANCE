@@ -7,6 +7,9 @@ const signatures = {
 /**
  * Checks the actual file signature (magic bytes), not the browser-supplied MIME
  * metadata. This is a format check, not malware scanning or document sanitization.
+ * @param {Uint8Array | ArrayBuffer | number[] | null | undefined} input
+ * @param {string} expectedMime
+ * @returns {boolean}
  */
 export function isKycFileContentValid(input, expectedMime) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input ?? []);
