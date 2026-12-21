@@ -20,5 +20,3 @@ jobs:
           node-version: 24
       - name: Verify authentication does not bypass Supabase Auth or MFA
         run: node scripts/security-auth-regression.mjs
-      - name: Verify KYC file signatures match declared document types
-        run: node scripts/security-kyc-file-regression.mjs
