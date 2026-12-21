@@ -168,4 +168,41 @@ Aucun dépôt, retrait, paiement, transfert, portefeuille ou service financier r
 
 Cet audit est une photographie technique en lecture seule au 21 décembre 2026. Il ne constitue ni une certification de sécurité, ni une autorisation réglementaire, ni une preuve de conformité complète. Les constats positifs décrivent uniquement les contrôles effectivement inspectés; les tests non exécutés restent explicitement non vérifiés.
 
-Aucun code applicatif, schéma, donnée, secret, configuration Supabase ou déploiement n'a été modifié. Ce document est une mise à jour documentaire proposée dans une branche de travail et une PR en brouillon; il ne doit pas être fusionné sans revue et approbation explicites.
+Aucun code applicatif, schéma, donnée, secret, configuration Supabase ou déploiement n'a été modifié pendant la collecte. Le rapport principal a été intégré à main par la PR #42 (fusion confirmée le 21 décembre 2026 à 15:20 UTC). Le présent addendum est proposé séparément dans une nouvelle branche et une PR en brouillon; il ne doit pas être fusionné sans revue et approbation explicites.
+
+## 7. Addendum de vérification — 21 décembre 2026, après la collecte initiale
+
+### F9 — Résultat actuel des Security / Performance / Health Advisors
+
+Une nouvelle lecture des contrôles Supabase FINANCE a retourné un état de couverture complet pour les catégories sécurité, performance et santé. Les observations détaillées sont :
+- **Sécurité :** l'option Supabase Auth de protection contre les mots de passe compromis est actuellement signalée désactivée (warning). Action prioritaire : l'activer dans le tableau de bord après vérification de l'impact sur les règles de mot de passe et les parcours d'inscription; effectuer ensuite des tests de connexion et d'inscription. Aucune modification de paramètre n'a été faite.
+- **RLS :** neuf tables avec RLS activée mais sans policy explicite sont encore signalées en INFO. Les vérifications précédentes des privilèges directs anon et authenticated restent déterminantes : ne pas ouvrir ces tables automatiquement. Documenter les accès service-role et tester les chemins autorisés.
+- **Performance :** 47 index sont toujours signalés inutilisés. Aucun index n'a été supprimé; les tables métier peu ou pas alimentées rendent une suppression prématurée risquée.
+- **Santé :** les contrôles Health ont retourné un état complet sans finding dans la collecte consultée. Cela ne remplace pas un test de restauration ou de disponibilité applicative.
+
+### F10 — Relecture statique de l'Edge Function IA FINANCE v7
+
+La fonction addiba-finance-ai-assistant est active en version 7 et exige un JWT au niveau de la passerelle. La relecture du code déployé confirme :
+- vérification de la session utilisateur auprès de Supabase Auth avant l'appel au modèle;
+- restriction CORS à l'origine GitHub Pages canonique https://kisbedoannagracia-ops.github.io;
+- méthode POST uniquement pour les requêtes métier, message utilisateur limité à 3 000 caractères et historique limité aux six derniers éléments admissibles (2 000 caractères chacun);
+- appel à l'API OpenAI Responses, avec store: false, outil web_search et au plus trois appels d'outil;
+- aucune lecture du solde, du portefeuille ou de l'historique financier personnel par cette fonction dans le code relu; le message et l'historique conversationnel fournis par le client sont transmis au service IA;
+- gestion générique des erreurs OpenAI sans exposer le contenu technique de l'erreur au client.
+
+**Écarts à traiter avant ouverture plus large :**
+1. Aucun mécanisme explicite de limitation de débit ou de budget par utilisateur n'a été repéré dans le code de cette fonction. Vérifier si une protection équivalente existe au niveau passerelle/plateforme; sinon, ajouter des limites serveur mesurées et testées dans une PR isolée.
+2. La configuration attend OPENAI_API_KEY, mais la présence/validité du secret et la réussite d'un appel réel ne sont toujours pas confirmées. Vérifier uniquement la présence du secret sans jamais lire ni afficher sa valeur, puis faire un test contrôlé.
+3. Vérifier la disponibilité du modèle configuré et le comportement réel de l'API par un appel de test autorisé; une valeur de modèle dans le code ne prouve pas à elle seule que le service fonctionne.
+4. Ajouter des tests de charge, de taille maximale du corps HTTP, de refus d'origine non autorisée, de quota et de gestion des erreurs.
+5. Vérifier que la politique de conservation et l'information utilisateur couvrent l'envoi du contenu conversationnel au prestataire IA, même si store: false est demandé.
+
+Cette relecture est statique : aucun secret n'a été lu, aucun appel facturé au fournisseur IA n'a été lancé et aucune donnée utilisateur n'a été transmise pendant cet audit.
+
+### F11 — Statut GitHub du rapport principal
+
+La PR #42 a été retrouvée dans l'historique GitHub avec l'état fusionnée le 21 décembre 2026 à 15:20 UTC. Le rapport principal est donc déjà présent dans main; toute mention antérieure indiquant que la PR #42 était encore ouverte ou en brouillon est devenue obsolète après cette fusion. Le présent addendum sert à corriger cette chronologie et à intégrer les observations complémentaires ci-dessus.
+
+### Actions non exécutées
+
+Aucun paramètre Auth n'a été modifié, aucune policy RLS n'a été créée, aucun index n'a été supprimé, aucun secret n'a été lu ou changé, aucune fonction Edge n'a été redéployée, aucun test externe payant n'a été lancé et aucun flux financier réel n'a été activé.
