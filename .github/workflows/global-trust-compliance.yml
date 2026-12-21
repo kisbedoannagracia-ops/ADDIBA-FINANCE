@@ -1,0 +1,45 @@
+name: Global Trust Compliance - ASVS and NIST baseline
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trust-compliance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-security:
+    name: OWASP ASVS-oriented static security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Semgrep
+        run: python -m pip install --disable-pip-version-check semgrep
+      - name: Scan for common application security risks and secrets
+        run: semgrep scan --config p/security-audit --config p/secrets --error --metrics=off .
+
+  governance-evidence:
+    name: NIST CSF 2.0 incident-response evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required response and recovery runbook
+        run: |
+          test -s docs/ADDIBA-GLOBAL-TRUST-COMPLIANCE.md
+          test -s docs/GLOBAL-TRUST-COMPLIANCE-IMPLEMENTATION-PLAN.md
+          test -s docs/INCIDENT-RESPONSE-AND-RECOVERY.md
