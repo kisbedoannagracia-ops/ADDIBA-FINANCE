@@ -52,3 +52,11 @@ Revue manuelle encore nécessaire : parcours clavier complet, ordre et visibilit
 - Aucun secret ne doit être copié dans les preuves ou tickets.
 - Aucun changement de production Supabase, migration, activation de paiement réel, fusion ou déploiement sans revue et validation explicites.
 - Préserver le travail de Jules, l'interface, les couleurs et les parcours qui ne nécessitent pas de correction démontrée.
+
+## Premières preuves exécutées — 21 décembre 2026
+
+- Test de non-régression auth sur la branche isolée : RÉUSSI. Il vérifie l'absence du password grant direct et de l'écriture manuelle de jetons dans index.html, et la présence du flux Supabase Auth et MFA.
+- Scan axe-core 4.14.1 de la page d'accueil : ÉCHEC, 7 occurrences de contraste insuffisant. Rapport archivé dans l'artefact CI. Issue #60.
+- La branche isolée retire uniquement le bloc de secours REST/password-grant ; aucune fusion ni publication.
+- Les tests runtime de connexion, MFA/AAL2, expiration de session et rôles restent NON VÉRIFIÉS.
+- Aucune correction de couleur ou d'interface n'a été appliquée.
