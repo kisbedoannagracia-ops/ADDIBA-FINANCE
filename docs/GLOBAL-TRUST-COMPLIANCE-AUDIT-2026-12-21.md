@@ -29,7 +29,7 @@ La source `finance-connect-api/index.ts` hache la clé reçue en SHA-256, recher
 ### F4 — Assistant IA FINANCE : fournisseur OpenAI
 La source `addiba-finance-ai-assistant/index.ts` utilise `OPENAI_API_KEY`, vérifie le jeton Supabase via `/auth/v1/user`, limite la taille du message et de l'historique, utilise l'API Responses et `store: false`. L'origine CORS définie est le domaine GitHub Pages du compte.
 
-**À vérifier :** existence du secret sans en lire la valeur, modèle configuré et pris en charge, limitation de débit par utilisateur, coût maximal, journaux minimisés, tests de refus pour les sessions invalides. Aucun secret ne doit être copié dans Git.
+Le modèle configuré `gpt-6-luna` figure dans la documentation tarifaire officielle actuelle d'OpenAI. Cela confirme que le nom du modèle est documenté, mais pas que le secret existe, que le projet dispose des droits/quotas nécessaires ni que l'appel fonctionne réellement. **À vérifier :** existence du secret sans en lire la valeur, accès/quotas du projet, limitation de débit par utilisateur, coût maximal, journaux minimisés, tests de refus pour les sessions invalides. Aucun secret ne doit être copié dans Git.
 
 ### F5 — Contrôles de sécurité financière décrits dans la documentation
 La documentation décrit les garde-fous suivants : JWT obligatoire, AAL2 pour opérations administratives, clés privilégiées côté serveur, grand livre en partie double, idempotence, écritures immuables, approbation distincte, bucket KYC privé et interdiction d'activer les flux réels avant autorisations et contrats.
