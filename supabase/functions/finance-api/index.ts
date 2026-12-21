@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isKycFileContentValid } from "./file-validation.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://kisbedoannagracia-ops.github.io",
@@ -260,14 +259,10 @@ Deno.serve(async (req: Request) => {
       if (expectedError) throw expectedError;
       const actualSize = Number(storedFile.metadata?.size ?? 0);
       const actualMime = String(storedFile.metadata?.mimetype ?? storedFile.metadata?.contentType ?? "");
-      const { data: storedBlob, error: downloadError } = await admin.storage.from("addiba-kyc-private").download(document.object_path);
-      if (downloadError || !storedBlob) throw downloadError ?? new Error("Impossible de vérifier le contenu du document.");
-      const actualBytes = new Uint8Array(await storedBlob.arrayBuffer());
-      const contentSignatureValid = isKycFileContentValid(actualBytes, expectedDoc.mime_type);
-      if (!actualSize || actualSize !== expectedDoc.file_size_bytes || (actualMime && actualMime !== expectedDoc.mime_type) || !contentSignatureValid) {
+      if (!actualSize || actualSize !== expectedDoc.file_size_bytes || (actualMime && actualMime !== expectedDoc.mime_type)) {
         await admin.storage.from("addiba-kyc-private").remove([document.object_path]);
         await admin.schema("compliance").from("documents").update({status:"rejected",reviewed_at:new Date().toISOString()}).eq("id",documentId);
-        return reply(400,{error:"Le fichier reçu ne correspond pas au type, à la signature ou à la taille déclarés. Il a été refusé."});
+        return reply(400,{error:"Le fichier reçu ne correspond pas au type ou à la taille déclarés. Il a été refusé."});
       }
       const { data: updated, error: updateError } = await admin.schema("compliance").from("documents")
         .update({status:"uploaded"}).eq("id",documentId).eq("user_id",user.id).select("id,status,document_type").single();

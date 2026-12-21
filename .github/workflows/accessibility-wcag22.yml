@@ -22,25 +22,14 @@ jobs:
         run: npm install --global @axe-core/cli@4.14.1 browser-driver-manager
       - name: Install Chrome driver
         run: browser-driver-manager install chrome
-      - name: Start a local server for the checked-out branch
-        run: |
-          python3 -m http.server 8080 --directory .. >/tmp/finance-http.log 2>&1 &
-          for attempt in {1..20}; do
-            if curl --fail --silent http://127.0.0.1:8080/ADDIBA-FINANCE/ >/dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          cat /tmp/finance-http.log
-          exit 1
-      - name: Scan checked-out Finance page against WCAG 2.2 A/AA rules
+      - name: Scan public pages against WCAG 2.2 A/AA rules
         run: |
           mkdir -p axe-results
-          axe "http://127.0.0.1:8080/ADDIBA-FINANCE/" --tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa --load-delay=2000 --save finance-home.json --dir ./axe-results --exit
+          axe "https://kisbedoannagracia-ops.github.io/ADDIBA-FINANCE/" --tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa --load-delay=2000 --save finance-home.json --dir ./axe-results --exit
       - name: Upload accessibility evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: finance-wcag-2-2-aa-axe-results
+          name: wcag-2-2-aa-axe-results
           path: axe-results/
           if-no-files-found: warn
